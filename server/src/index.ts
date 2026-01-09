@@ -1,14 +1,41 @@
+import express, { Request, Response } from "express";
 import dotenv from "dotenv";
 dotenv.config();
-import express from "express";
 
-// init express
+import errorHandler from "./middlewares/error.middleware";
+import path from "node:path";
+import { corsMiddleware } from "./middlewares/cors.middleware";
+import cookieParser from "cookie-parser";
+import userRoute from "./routes/user.route";
+
+// initialize express
 const app = express();
 
-// api test
-app.get("/", (_, res) => {
-  res.send("Hello World!");
+// body parser
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// cookie parse
+app.use(cookieParser());
+
+// cors
+app.use(corsMiddleware);
+
+// folder static
+const publicPath = path.join(__dirname, "../public");
+
+// Middleware static
+app.use("/uploads", express.static(path.join(publicPath, "uploads")));
+
+app.get("/", (_: Request, res: Response) => {
+  res.send("Express berhasil diinstall 🚀");
 });
+
+// login
+app.use("/api/auth", userRoute);
+
+// next handler error
+app.use(errorHandler);
 
 app.listen(process.env.PORT, () => {
   console.log(`Server is running on port ${process.env.PORT}`);
