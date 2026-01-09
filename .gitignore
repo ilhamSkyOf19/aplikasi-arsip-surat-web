@@ -1,0 +1,6 @@
+# Ignore semua node_modules di semua folder (client/server)
+node_modules/
+
+# Ignore SEMUA file .env di seluruh struktur folder
+.env
+*.env
