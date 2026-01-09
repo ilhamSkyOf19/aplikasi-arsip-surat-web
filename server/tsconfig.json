@@ -1,12 +1,13 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "commonjs",
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "strict": true,
-    "esModuleInterop": true,
+    "target": "ES2020", // Output JS versi modern
+    "module": "commonjs", // Module system Node.js
+    "outDir": "./dist", // Hasil compile JS
+    "rootDir": "./", // Root proyek
+    "strict": true, // Aktifkan semua strict checks
+    "esModuleInterop": true, // Untuk import modul commonjs
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
-  }
+  },
+  "include": ["src/**/*", "*.ts"] // File TS yang akan dikompile
 }
