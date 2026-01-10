@@ -11,7 +11,6 @@ export class UserValidation {
         .max(50, "name maksimal 50 karakter")
         .regex(/^[a-zA-Z\s]+$/, "name hanya boleh huruf dan spasi"),
       email: z
-        .string()
         .email("email tidak valid")
         .max(100, "email maksimal 100 karakter"),
       password: z
@@ -28,7 +27,7 @@ export class UserValidation {
   // login
   static readonly LOGIN = z
     .object({
-      email: z.string().email("email tidak valid"),
+      email: z.email("email tidak valid"),
       password: z.string().min(8, "password minimal 8 karakter"),
     })
     .strict() satisfies ZodType<UserLoginType>;
