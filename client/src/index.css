@@ -2,9 +2,11 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary-brown: #805a46;
-  --color-secondary-dark-brown: #5b3d2e;
-  --color-primary-white: #ffffff;
+  --color-primary-brown: #6d4c41;
+  --color-secondary-brown: #8d6e63;
+  --color-tertiary-brown: #a1887f;
+  --color-primary-dark-brown: #4e342e;
+  --color-primary-white: #f5f5f5;
   --color-primary-black: #282828;
   --color-primary-green: #3cb371;
   --color-primary-red: #ff3333;
@@ -32,7 +34,7 @@ body {
     -webkit-appearance: none;
     margin: 0;
   }
-  background-color: white;
+  background-color: var(--color-primary-white);
 }
 
 button {
@@ -46,4 +48,18 @@ input:-webkit-autofill:active {
   -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
   -webkit-text-fill-color: #000 !important; /* tetap hitam */
   transition: background-color 5000s ease-in-out 0s;
+}
+
+/* animate hidden */
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out forwards;
 }

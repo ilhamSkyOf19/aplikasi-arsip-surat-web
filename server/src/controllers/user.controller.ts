@@ -136,7 +136,7 @@ export class UserController {
           email: user.email,
         },
         process.env.SECRET_KEY as string,
-        { expiresIn: "1h" }
+        { expiresIn: "1d" }
       );
 
       // set cookie

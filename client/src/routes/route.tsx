@@ -2,7 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 import LoginPage from "../pages/LoginPage";
 import HomePage from "../pages/HomePage";
 import { UserService } from "../services/user.service";
-import DashboardLayout from "../Layouts/DashboardLayout";
+import DashboardLayout from "../layouts/DashboardLayout";
 
 const route = createBrowserRouter([
   {
@@ -14,6 +14,14 @@ const route = createBrowserRouter([
     children: [
       {
         index: true,
+        element: <HomePage />,
+      },
+      {
+        path: "/surat-masuk",
+        element: <HomePage />,
+      },
+      {
+        path: "/surat-keluar",
         element: <HomePage />,
       },
     ],
