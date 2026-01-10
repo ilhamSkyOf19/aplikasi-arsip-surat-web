@@ -1,10 +1,11 @@
 import { NextFunction, Request, response, Response } from "express";
 import {
+  PayloadUser,
   UserLoginType,
   UserRegisterType,
   UserResponseType,
 } from "../models/user-model";
-import { ResponseType } from "../types/responseTye";
+import { AuthRequest, ResponseType } from "../types/responseTye";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import { UserService } from "../services/user.service";
@@ -120,7 +121,7 @@ export class UserController {
 
       // cek user
       if (!user) {
-        return res.status(401).json({
+        return res.status(404).json({
           status: "failed",
           message: "Email or password is wrong",
           data: null,
@@ -153,6 +154,27 @@ export class UserController {
       });
     } catch (error) {
       // next error
+      next(error);
+    }
+  }
+
+  // check auth
+  static async checkAuth(
+    req: AuthRequest,
+    res: Response<ResponseType<PayloadUser | null>>,
+    next: NextFunction
+  ) {
+    try {
+      // get user data
+      const user = req.data as PayloadUser;
+
+      return res.status(200).json({
+        status: "failed",
+        message: "user ditemukan",
+        data: user,
+      });
+    } catch (error) {
+      console.log(error);
       next(error);
     }
   }

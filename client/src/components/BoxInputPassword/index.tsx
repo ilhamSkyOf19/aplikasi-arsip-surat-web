@@ -2,6 +2,7 @@ import { useState, type FC } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import clsx from "clsx";
 import ErrorMessage from "../ErrorMessage";
+import type { UseFormRegisterReturn } from "react-hook-form";
 
 type Props = {
   name: string;
@@ -9,6 +10,7 @@ type Props = {
   label: string;
   required?: boolean;
   errorMessage?: string;
+  register: UseFormRegisterReturn;
 };
 
 const BoxInputPassword: FC<Props> = ({
@@ -17,6 +19,7 @@ const BoxInputPassword: FC<Props> = ({
   placeholder,
   required,
   errorMessage,
+  register,
 }) => {
   // state eye
   const [isEye, setIsEye] = useState<boolean>(false);
@@ -40,6 +43,7 @@ const BoxInputPassword: FC<Props> = ({
       >
         {/* input */}
         <input
+          {...register}
           type={isEye ? "text" : "password"}
           name={name}
           id={name}

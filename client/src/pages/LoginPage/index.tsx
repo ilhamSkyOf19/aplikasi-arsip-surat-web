@@ -3,8 +3,61 @@ import logoPolisi from "../../assets/logo/Lambang_Polda_Lampung.webp";
 import BoxInputText from "../../components/BoxInputText";
 import BoxInputPassword from "../../components/BoxInputPassword";
 import ButtonSubmit from "../../components/ButtonSubmit";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { UserValidation } from "../../validations/user-validation";
+import type { UserLoginType } from "../../models/user-model";
+import { useMutation } from "@tanstack/react-query";
+import { UserService } from "../../services/user.service";
+import { AxiosError } from "axios";
+import { useNavigate } from "react-router-dom";
 
 const LoginPage: FC = () => {
+  // navigate
+  const navigate = useNavigate();
+
+  // use form
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setError,
+  } = useForm<UserLoginType>({
+    resolver: zodResolver(UserValidation.LOGIN),
+  });
+
+  // use mutation
+  const { mutateAsync, isPending } = useMutation({
+    mutationFn: (data: UserLoginType) => UserService.login(data),
+    onSuccess: (data) => {
+      console.log(data);
+
+      // navigate
+      navigate("/");
+    },
+    onError: (error) => {
+      // cek error axios
+      if (error instanceof AxiosError) {
+        if (error.status === 404) {
+          // set error
+          setError("email", { message: "email atau password salah" });
+          setError("password", { message: "email atau password salah" });
+        }
+      }
+    },
+  });
+
+  // handle submit
+  const onSubmit = async (data: UserLoginType) => {
+    try {
+      console.log(data);
+
+      await mutateAsync(data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <main className="w-screen h-screen flex flex-row justify-start items-center px-12">
       {/* label */}
@@ -40,7 +93,10 @@ const LoginPage: FC = () => {
 
       {/* input */}
       <section className="flex-1 h-full flex flex-col justify-center items-center">
-        <form className="w-[70%] h-[70vh] flex flex-col justify-start items-center px-12 pt-20 pb-12 bg-white shadow-[0_2px_10px_2px_rgba(0,0,0,0.05)] rounded-2xl">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="w-[70%] h-[70vh] flex flex-col justify-start items-center px-12 pt-20 pb-12 bg-white shadow-[0_2px_10px_2px_rgba(0,0,0,0.05)] rounded-2xl"
+        >
           {/* title */}
           <div className="w-full flex flex-col justify-start items-start mb-4">
             <h2 className="text-xl font-semibold">Selamat Datang,</h2>
@@ -53,6 +109,8 @@ const LoginPage: FC = () => {
               label="Email"
               name="email"
               placeholder="Masukan email ..."
+              register={register("email")}
+              errorMessage={errors.email?.message}
             />
 
             {/* password */}
@@ -60,12 +118,14 @@ const LoginPage: FC = () => {
               label="Password"
               name="password"
               placeholder="Masukan password ..."
+              register={register("password")}
+              errorMessage={errors.password?.message}
             />
           </div>
 
           {/* button submit */}
           <div className="w-full mt-6">
-            <ButtonSubmit label="MASUK" />
+            <ButtonSubmit label="MASUK" loading={isPending} />
           </div>
         </form>
       </section>

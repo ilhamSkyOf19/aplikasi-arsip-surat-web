@@ -57,4 +57,23 @@ export class UserService {
 
     return toUserResponseType(response);
   }
+
+  // get user by id & by email
+  static async getUserByIdAndEmail(req: {
+    id: number;
+    email: string;
+  }): Promise<UserResponseType | null> {
+    // call model
+    const response = await prisma.user.findFirst({
+      where: {
+        id: req.id,
+        email: req.email,
+      },
+    });
+
+    // cek response
+    if (!response) return null;
+
+    return toUserResponseType(response);
+  }
 }

@@ -1,6 +1,7 @@
 import { type FC } from "react";
 import clsx from "clsx";
 import ErrorMessage from "../ErrorMessage";
+import type { UseFormRegisterReturn } from "react-hook-form";
 
 type Props = {
   name: string;
@@ -8,6 +9,7 @@ type Props = {
   label: string;
   required?: boolean;
   errorMessage?: string;
+  register: UseFormRegisterReturn;
 };
 const BoxInputText: FC<Props> = ({
   label,
@@ -15,6 +17,7 @@ const BoxInputText: FC<Props> = ({
   placeholder,
   required,
   errorMessage,
+  register,
 }) => {
   return (
     <div className="w-full flex flex-col justify-start items-start">
@@ -34,6 +37,7 @@ const BoxInputText: FC<Props> = ({
         )}
       >
         <input
+          {...register}
           type="text"
           name={name}
           id={name}
