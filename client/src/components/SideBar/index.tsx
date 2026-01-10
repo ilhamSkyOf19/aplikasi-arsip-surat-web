@@ -20,13 +20,18 @@ const navigationList: { label: string; link: string }[] = [
   },
 ];
 
-const SideBar: FC = () => {
+type Props = {
+  handleSideBarSmall: () => void;
+};
+
+const SideBar: FC<Props> = ({ handleSideBarSmall }) => {
   // state close side bar
   const [isCloseSideBar, setIsCloseSideBar] = useState<boolean>(false);
   const [isDisplayElement, setIsDisplayElement] = useState<boolean>(true);
 
   // handle close sidebar
   const handleCloseSideBar = () => {
+    handleSideBarSmall();
     setIsCloseSideBar((prev) => {
       if (prev) {
         setTimeout(() => setIsDisplayElement(true), 300);
@@ -51,7 +56,7 @@ const SideBar: FC = () => {
       {/* logo */}
       <div
         className={clsx(
-          "w-full flex flex-row items-center px-4 relative pb-4 before:content-[''] before:absolute before:left-4 before:right-4 before:bottom-0 before:h-px before:bg-primary-white/10 gap-3 h-12",
+          "w-full flex flex-row items-center px-4 relative pb-4 before:content-[''] before:absolute before:left-4 before:right-4 before:bottom-0 before:h-px before:bg-primary-white/10 h-12",
           isCloseSideBar ? "justify-center" : "justify-end"
         )}
       >
@@ -71,7 +76,11 @@ const SideBar: FC = () => {
         </div>
 
         {/* button bar */}
-        <button type="button" onClick={() => handleCloseSideBar()}>
+        <button
+          type="button"
+          onClick={() => handleCloseSideBar()}
+          className="h-full px-1.5"
+        >
           <Menu className="text-primary-white" />
         </button>
       </div>
@@ -114,9 +123,9 @@ const ButtonNavigation: FC<ButtonNavigationProps> = ({
     <Link
       to={link}
       className={clsx(
-        "w-full flex flex-row items-center gap-4 py-6 px-4 transition-all duration-200 ease-in-out",
+        "w-full flex flex-row items-center gap-4 py-6 px-7 transition-all duration-200 ease-in-out",
         active ? "bg-primary-brown" : "hover:bg-primary-brown",
-        closeSideBar ? "justify-center" : " justify-start"
+        closeSideBar ? "justify-start" : " justify-start"
       )}
     >
       {/* icon */}
