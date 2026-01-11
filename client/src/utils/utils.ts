@@ -14,3 +14,27 @@ export const sliceText = (text: string, slice: number): string => {
     return text;
   }
 };
+
+// add Days
+export const addDays = (date: Date, day: number): Date => {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + day);
+};
+
+// min Days
+export const minDays = (date: Date, day: number): Date => {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() - day);
+};
+
+export const getTodayLocal = (date: Date = new Date()): string => {
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().split("T")[0];
+};
+
+export const formatDateNumber = (date: Date = new Date()): string => {
+  const d = new Date(date); // clone, aman
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+
+  return `${day}-${month}-${year}`;
+};

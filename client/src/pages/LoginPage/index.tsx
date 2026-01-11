@@ -33,7 +33,12 @@ const LoginPage: FC = () => {
       console.log(data);
 
       // navigate
-      navigate("/");
+      navigate("/", {
+        state: {
+          loginSuccess: true,
+          userName: data.data?.name,
+        },
+      });
     },
     onError: (error) => {
       // cek error axios
