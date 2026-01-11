@@ -26,4 +26,17 @@ export class SuratMasukService {
     // return
     return response;
   }
+
+  // create
+  static async create(
+    req: FormData
+  ): Promise<ResponseType<SuratMasukResponseType[] | null>> {
+    // call api
+    const response = await api
+      .post("/surat-masuk/create", req)
+      .then((res) => res.data);
+
+    // return
+    return response;
+  }
 }

@@ -9,8 +9,13 @@ import type {
   FilterData,
   SuratMasukResponseType,
 } from "../../models/suratMasuk-model";
+import HeaderPage from "../../components/HeaderPage";
+import { useNavigate } from "react-router-dom";
 
 const SuratMasukPage: FC = () => {
+  // navigate
+  const navigate = useNavigate();
+
   // state search
   const [isFilter, setIsFilter] = useState<FilterData>({
     from: "",
@@ -54,24 +59,20 @@ const SuratMasukPage: FC = () => {
   return (
     <div className="w-full flex flex-col justify-start items-start relative">
       {/* header */}
-      <div className="w-full flex flex-row justify-between items-center">
-        {/* title */}
-        <div className="w-full flex flex-col justify-start items-start">
-          <h2 className="text-primary-black text-4xl font-semibold">
-            Surat Masuk
-          </h2>
-
-          {/* count data */}
-          <span className="text-primary-black/80 text-sm font-medium">
-            10 data ditemukan
-          </span>
-        </div>
-      </div>
+      <HeaderPage
+        title="surat masuk"
+        subTitle={`${dataSuratMasuk?.data?.length} data ditemukan`}
+      />
 
       {/* button tambah */}
       <div className="mt-6">
         <button
           type="button"
+          onClick={() => {
+            navigate("/surat-masuk/tambah", {
+              state: { from: "/surat-masuk" },
+            });
+          }}
           className="py-2 px-6 bg-primary-green/70 border-2 border-primary-green rounded-lg hover:bg-primary-green transition-all duration-200 ease-in-out"
         >
           <span className="text-sm font-semibold text-primary-white">
@@ -89,7 +90,7 @@ const SuratMasukPage: FC = () => {
         <div className="w-full flex flex-row justify-start items-center py-3 px-5 bg-primary-black/10 mt-4 rounded-lg">
           <h3 className="basis-[5%] text-base font-semibold">No</h3>
           <h3 className="basis-[20%] text-base font-semibold">No Surat</h3>
-          <h3 className="basis-[20%] text-base font-semibold">Tanggal Kirim</h3>
+          <h3 className="basis-[20%] text-base font-semibold">Tanggal Masuk</h3>
           <h3 className="basis-[20%] text-base font-semibold">Perihal</h3>
           <h3 className="basis-[20%] text-base font-semibold">Tujuan</h3>
           <h3 className="basis-[10%] text-base font-semibold">Status</h3>
@@ -99,7 +100,12 @@ const SuratMasukPage: FC = () => {
         {/* card data */}
         <div className="w-full flex flex-col justify-start items-start gap-3 mt-3">
           {isLoading ? (
-            <div>loading</div>
+            Array.from({ length: 5 }, (_, i) => (
+              <div
+                key={i}
+                className="w-full flex flex-row justify-start items-center h-13 px-5 bg-gray-200 rounded-lg shadow-[0_6px_10px_0_rgba(0,0,0,0.05)] hover:bg-primary-black/10 transition-all duration-200 ease-in-out cursor-pointer relative animate-pulse"
+              />
+            ))
           ) : dataSuratMasuk?.data && dataSuratMasuk?.data.length > 0 ? (
             dataSuratMasuk.data.map((item, index) => (
               <CardData
@@ -108,9 +114,9 @@ const SuratMasukPage: FC = () => {
                 index={index}
                 nomorSurat={item.nomorSurat}
                 perihal={item.perihal}
-                tanggalKirim={item.tanggalKirim}
+                tanggalMasuk={item.tanggalMasuk}
                 status={item.status}
-                tujuan={item.tujuan}
+                pengirim={item.pengirim}
               />
             ))
           ) : (

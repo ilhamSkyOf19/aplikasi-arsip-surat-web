@@ -29,12 +29,12 @@ const ModalDetailSurat: FC<Props> = ({ data, handleClose }) => {
       <div className="w-full flex flex-col justify-start items-start mt-6 gap-3">
         <ComponentData label="nomor surat" value={data.nomorSurat} />
         <ComponentData
-          label="tanggal kirim"
-          value={formatDateID(new Date(data.tanggalKirim))}
+          label="tanggal masuk"
+          value={formatDateID(new Date(data.tanggalMasuk))}
         />
         <ComponentData label="perihal" value={data.perihal} />
-        <ComponentData label="tujuan" value={data.tujuan} />
-        <ComponentData label="status" value={data.tujuan} />
+        <ComponentData label="tujuan" value={data.pengirim} />
+        <ComponentData label="status" value={data.status} />
         <ComponentData
           label="jumlah surat"
           value={`${data.dokumen.length} Dokumen`}

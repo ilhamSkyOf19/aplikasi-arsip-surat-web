@@ -27,14 +27,14 @@ model User {
 model SuratMasuk {
   id           Int      @id @default(autoincrement())
   nomorSurat   String
-  tanggalKirim DateTime
+  tanggalMasuk DateTime
   perihal      String
-  tujuan       String
+  pengirim     String
   status       status   @default(BARU)
   dokumen      Json
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   @@index([nomorSurat])
-  @@fulltext([perihal, tujuan])
+  @@fulltext([perihal, pengirim])
 }

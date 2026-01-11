@@ -95,7 +95,11 @@ const SideBar: FC<Props> = ({ handleSideBarSmall }) => {
             key={index}
             label={item.label}
             link={item.link}
-            active={pathname === item.link}
+            active={
+              item.link === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.link) && pathname !== "/"
+            }
           />
         ))}
       </div>

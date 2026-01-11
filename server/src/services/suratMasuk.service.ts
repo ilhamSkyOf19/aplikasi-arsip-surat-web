@@ -32,6 +32,12 @@ export class SuratMasukService {
     search,
     to,
   }: FilterData): Promise<SuratMasukResponseType[] | null> {
+    // page
+    const page = 1;
+
+    // page size
+    const pageSize = 6;
+
     // call model
     const response = await prisma.suratMasuk.findMany({
       where: {
@@ -42,21 +48,23 @@ export class SuratMasukService {
                 OR: [
                   { nomorSurat: { contains: search } },
                   { perihal: { contains: search } },
-                  { tujuan: { contains: search } },
+                  { pengirim: { contains: search } },
                 ],
               }
             : {},
 
           // filter tanggal, optional
           {
-            tanggalKirim: {
+            tanggalMasuk: {
               gte: from ? new Date(from) : getStartOfToday(),
               lte: to ? new Date(to) : getEndOfToday(),
             },
           },
         ],
       },
-      orderBy: { tanggalKirim: "desc" },
+      skip: (page - 1) * pageSize, // skip 10 data pertama
+      take: pageSize,
+      orderBy: { tanggalMasuk: "desc" },
     });
 
     // cek

@@ -8,8 +8,7 @@ export class UserValidation {
       name: z
         .string()
         .min(3, "name minimal 3 karakter")
-        .max(50, "name maksimal 50 karakter")
-        .regex(/^[a-zA-Z\s]+$/, "name hanya boleh huruf dan spasi"),
+        .max(50, "name maksimal 50 karakter"),
       email: z
         .email("email tidak valid")
         .max(100, "email maksimal 100 karakter"),

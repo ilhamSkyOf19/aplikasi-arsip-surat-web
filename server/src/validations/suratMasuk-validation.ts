@@ -10,19 +10,18 @@ export class SuratMasukValidation {
         .trim()
         .min(3, "Nomor surat minimal 3 karakter")
         .max(100, "Nomor surat maksimal 100 karakter"),
-
-      tanggalKirim: z.iso.datetime("Tanggal kirim harus berupa tanggal"),
+      tanggalMasuk: z.iso.datetime("Tanggal masuk harus berupa tanggal"),
       perihal: z
         .string("Perihal harus berupa string")
         .trim()
         .min(3, "Perihal minimal 3 karakter")
         .max(255, "Perihal maksimal 255 karakter"),
 
-      tujuan: z
-        .string("Tujuan harus berupa string")
+      pengirim: z
+        .string("Pengirim harus berupa string")
         .trim()
-        .min(3, "Tujuan minimal 3 karakter")
-        .max(150, "Tujuan maksimal 150 karakter"),
+        .min(3, "Pengirim minimal 3 karakter")
+        .max(150, "Pengirim maksimal 150 karakter"),
     })
     .strict() satisfies ZodType<Omit<SuratMasukCreateRequestType, "dokumen">>;
 }

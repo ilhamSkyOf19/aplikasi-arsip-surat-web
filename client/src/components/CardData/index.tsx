@@ -5,9 +5,9 @@ import handleDelete from "../../utils/sweetalert/delete";
 
 type Props = {
   nomorSurat: string;
-  tanggalKirim: Date;
+  tanggalMasuk: Date;
   perihal: string;
-  tujuan: string;
+  pengirim: string;
   status: string;
   index: number;
   handleOpenModal: () => void;
@@ -17,14 +17,14 @@ const CardData: FC<Props> = ({
   nomorSurat,
   perihal,
   status,
-  tanggalKirim,
-  tujuan,
+  tanggalMasuk,
+  pengirim,
   index,
   handleOpenModal,
 }) => {
   return (
     <div
-      className="w-full flex flex-row justify-start items-center py-4 px-5 bg-white rounded-lg shadow-[0_6px_10px_0_rgba(0,0,0,0.05)] hover:bg-primary-black/10 transition-all duration-200 ease-in-out cursor-pointer relative "
+      className="w-full flex flex-row justify-start items-center py-4 px-5 bg-white rounded-lg shadow-[0_6px_10px_0_rgba(0,0,0,0.05)] hover:bg-primary-black/10 transition-all duration-200 ease-in-out cursor-pointer relative"
       onClick={() => handleOpenModal()}
       tabIndex={0}
       onKeyDown={(e) => {
@@ -41,7 +41,7 @@ const CardData: FC<Props> = ({
       </h3>
 
       <h3 className="basis-[20%] text-sm font-medium">
-        {formatDateID(new Date(tanggalKirim))}
+        {formatDateID(new Date(tanggalMasuk))}
       </h3>
 
       <h3 className="basis-[20%] text-sm font-medium">
@@ -49,7 +49,7 @@ const CardData: FC<Props> = ({
       </h3>
 
       <h3 className="basis-[20%] text-sm font-medium">
-        {sliceText(tujuan, 16)}
+        {sliceText(pengirim, 16)}
       </h3>
 
       <h3 className="basis-[10%] text-sm font-medium">{status}</h3>

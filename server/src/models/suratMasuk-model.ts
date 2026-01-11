@@ -1,9 +1,9 @@
 export type SuratMasukType = {
   id: number;
   nomorSurat: string;
-  tanggalKirim: Date;
+  tanggalMasuk: Date;
   perihal: string;
-  tujuan: string;
+  pengirim: string;
   status: "BARU" | "SELESAI";
   dokumen: string[];
   createdAt: Date;
@@ -13,9 +13,9 @@ export type SuratMasukType = {
 // create request
 export type SuratMasukCreateRequestType = Pick<
   SuratMasukType,
-  "nomorSurat" | "perihal" | "tujuan" | "dokumen"
+  "nomorSurat" | "perihal" | "pengirim" | "dokumen"
 > & {
-  tanggalKirim: string;
+  tanggalMasuk: string;
 };
 
 // response
@@ -29,8 +29,8 @@ export const toSuratMasukResponseType = (
     id: response.id,
     nomorSurat: response.nomorSurat,
     perihal: response.perihal,
-    tanggalKirim: response.tanggalKirim,
-    tujuan: response.tujuan,
+    tanggalMasuk: response.tanggalMasuk,
+    pengirim: response.pengirim,
     status: response.status,
     dokumen: response.dokumen,
     createdAt: response.createdAt,
