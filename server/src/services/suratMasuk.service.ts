@@ -1,0 +1,65 @@
+import prisma from "../lib/prismaClient";
+import {
+  FilterData,
+  SuratMasukCreateRequestType,
+  SuratMasukResponseType,
+  toSuratMasukResponseType,
+} from "../models/suratMasuk-model";
+import { getEndOfToday, getStartOfToday } from "../utils/utils";
+
+export class SuratMasukService {
+  // create
+  static async create(
+    req: SuratMasukCreateRequestType
+  ): Promise<SuratMasukResponseType | null> {
+    // call model
+    const response = await prisma.suratMasuk.create({
+      data: req,
+    });
+
+    // cek
+    if (!response) return null;
+
+    return toSuratMasukResponseType(response);
+  }
+
+  //   read all data by filter
+  static async readAll({
+    from,
+    search,
+    to,
+  }: FilterData): Promise<SuratMasukResponseType[] | null> {
+    // call model
+    const response = await prisma.suratMasuk.findMany({
+      where: {
+        AND: [
+          // keyword search di 3 field, optional
+          search
+            ? {
+                OR: [
+                  { nomorSurat: { contains: search } },
+                  { perihal: { contains: search } },
+                  { tujuan: { contains: search } },
+                ],
+              }
+            : {},
+
+          // filter tanggal, optional
+          {
+            tanggalKirim: {
+              gte: from ? new Date(from) : getStartOfToday(),
+              lte: to ? new Date(to) : getEndOfToday(),
+            },
+          },
+        ],
+      },
+      orderBy: { tanggalKirim: "desc" },
+    });
+
+    // cek
+    if (!response) return null;
+
+    // return
+    return response.map((response) => toSuratMasukResponseType(response));
+  }
+}

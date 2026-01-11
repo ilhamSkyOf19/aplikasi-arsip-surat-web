@@ -7,6 +7,7 @@ import path from "node:path";
 import { corsMiddleware } from "./middlewares/cors.middleware";
 import cookieParser from "cookie-parser";
 import userRoute from "./routes/user.route";
+import suratMasukRoute from "./routes/suratMasuk.route";
 
 // initialize express
 const app = express();
@@ -33,6 +34,9 @@ app.get("/", (_: Request, res: Response) => {
 
 // login
 app.use("/api/auth", userRoute);
+
+// surat masuk
+app.use("/api/surat-masuk", suratMasukRoute);
 
 // next handler error
 app.use(errorHandler);

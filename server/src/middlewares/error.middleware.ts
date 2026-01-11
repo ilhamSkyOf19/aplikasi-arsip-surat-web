@@ -5,7 +5,7 @@ import { Prisma } from "../../generated/prisma";
 import { ResponseType } from "../types/responseTye";
 
 const errorHandler = (
-  err: unknown,
+  err: unknown | any,
   _req: Request,
   res: Response<ResponseType<null>>,
   _next: NextFunction
@@ -66,6 +66,15 @@ const errorHandler = (
           data: null,
         });
     }
+  }
+
+  // error file type
+  if (err.message === "Invalid file type") {
+    return res.status(400).json({
+      status: "failed",
+      message: "Tipe file tidak sesuai, hanya PDF yang diizinkan",
+      data: null,
+    });
   }
 
   // error zod
