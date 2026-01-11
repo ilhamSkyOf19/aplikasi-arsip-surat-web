@@ -3,51 +3,52 @@ import BoxSearch from "../../components/BoxSearch";
 import CardData from "../../components/CardData";
 import ModalContainer from "../../components/ModalContainer";
 import ModalDetailSurat from "../../components/ModalDetailSurat";
-
-const data = [
-  {
-    id: 1,
-    nomor_surat: "SK/001/HRD/2026/SK",
-    tanggal_kirim: new Date(),
-    perihal:
-      "undangan rapat kejaksaan agung undangan rapat kejaksaan agung undangan rapat kejaksaan agung",
-    tujuan: "kejaksaan agung metro",
-    status: "baru",
-    jumlah_surat: 3,
-  },
-  {
-    id: 2,
-    nomor_surat: "SK/002/HRD/2026/SK",
-    tanggal_kirim: new Date(),
-    perihal: "undangan rapat keamanan",
-    tujuan: "universitas muhammadiyah metro",
-    status: "baru",
-    jumlah_surat: 3,
-  },
-  {
-    id: 3,
-    nomor_surat: "SK/003/HRD/2026/SK",
-    tanggal_kirim: new Date(),
-    perihal: "undangan rapat wali kota metro",
-    tujuan: "pemerintahan kota metro",
-    status: "baru",
-    jumlah_surat: 3,
-  },
-];
+import { useQuery } from "@tanstack/react-query";
+import { SuratMasukService } from "../../services/suratMasuk.service";
+import type {
+  FilterData,
+  SuratMasukResponseType,
+} from "../../models/suratMasuk-model";
 
 const SuratMasukPage: FC = () => {
+  // state search
+  const [isFilter, setIsFilter] = useState<FilterData>({
+    from: "",
+    to: "",
+    search: "",
+  });
+
+  // handle filter
+  const handleFilter = (data: FilterData) => {
+    setIsFilter((prev) => ({
+      ...prev,
+      ...data,
+    }));
+  };
+
   // state modal
-  const [isModal, setIsModal] = useState<{ active: boolean; data: any }>({
+  const [isModal, setIsModal] = useState<{
+    active: boolean;
+    data: SuratMasukResponseType | undefined;
+  }>({
     active: false,
-    data: "",
+    data: undefined,
+  });
+
+  // query
+  const { data: dataSuratMasuk, isLoading } = useQuery({
+    queryKey: ["suratMasuk", isFilter],
+    queryFn: () => SuratMasukService.readAll(isFilter),
   });
 
   // handle open modal
   const handleOpenModal = (id: number) => {
-    setIsModal({
-      active: true,
-      data: data.find((data) => data.id === id),
-    });
+    if (dataSuratMasuk?.data && dataSuratMasuk.data.length > 0) {
+      setIsModal({
+        active: true,
+        data: dataSuratMasuk?.data.find((data) => data.id === id),
+      });
+    }
   };
 
   return (
@@ -82,7 +83,7 @@ const SuratMasukPage: FC = () => {
       {/* content */}
       <div className="w-full flex flex-col justify-start items-start mt-6">
         {/* search */}
-        <BoxSearch />
+        <BoxSearch handleFilter={handleFilter} />
 
         {/* header data */}
         <div className="w-full flex flex-row justify-start items-center py-3 px-5 bg-primary-black/10 mt-4 rounded-lg">
@@ -97,30 +98,40 @@ const SuratMasukPage: FC = () => {
 
         {/* card data */}
         <div className="w-full flex flex-col justify-start items-start gap-3 mt-3">
-          {data.map((item, index) => (
-            <CardData
-              handleOpenModal={() => handleOpenModal(item.id)}
-              key={item.id}
-              index={index}
-              nomorSurat={item.nomor_surat}
-              perihal={item.perihal}
-              tanggalKirim={item.tanggal_kirim}
-              status={item.status}
-              tujuan={item.tujuan}
-            />
-          ))}
+          {isLoading ? (
+            <div>loading</div>
+          ) : dataSuratMasuk?.data && dataSuratMasuk?.data.length > 0 ? (
+            dataSuratMasuk.data.map((item, index) => (
+              <CardData
+                handleOpenModal={() => handleOpenModal(item.id)}
+                key={item.id}
+                index={index}
+                nomorSurat={item.nomorSurat}
+                perihal={item.perihal}
+                tanggalKirim={item.tanggalKirim}
+                status={item.status}
+                tujuan={item.tujuan}
+              />
+            ))
+          ) : (
+            <p>tidak ada data</p>
+          )}
         </div>
       </div>
 
       {/* modal */}
       <ModalContainer
         active={isModal.active}
-        handleClose={() => setIsModal({ active: false, data: "" })}
+        handleClose={() => setIsModal({ active: false, data: undefined })}
       >
-        <ModalDetailSurat
-          data={isModal.data}
-          handleClose={() => setIsModal({ active: false, data: "" })}
-        />
+        {isModal.data ? (
+          <ModalDetailSurat
+            data={isModal.data ?? undefined}
+            handleClose={() => setIsModal({ active: false, data: undefined })}
+          />
+        ) : (
+          <p className="w-full text-center">Tidak ada data</p>
+        )}
       </ModalContainer>
     </div>
   );

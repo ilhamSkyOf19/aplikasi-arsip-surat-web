@@ -14,7 +14,7 @@ suratMasukRoute.use(authMiddleware);
 // create
 suratMasukRoute.post(
   "/create",
-  upload.single("dokumen"),
+  upload.array("dokumen"),
   SuratMasukController.create
 );
 

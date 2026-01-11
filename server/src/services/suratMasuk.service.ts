@@ -20,7 +20,10 @@ export class SuratMasukService {
     // cek
     if (!response) return null;
 
-    return toSuratMasukResponseType(response);
+    return toSuratMasukResponseType({
+      ...response,
+      dokumen: response.dokumen as string[],
+    });
   }
 
   //   read all data by filter
@@ -60,6 +63,11 @@ export class SuratMasukService {
     if (!response) return null;
 
     // return
-    return response.map((response) => toSuratMasukResponseType(response));
+    return response.map((response) =>
+      toSuratMasukResponseType({
+        ...response,
+        dokumen: response.dokumen as string[],
+      })
+    );
   }
 }

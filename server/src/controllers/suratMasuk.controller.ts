@@ -23,17 +23,31 @@ export class SuratMasukController {
         Omit<SuratMasukCreateRequestType, "dokumen">
       >(SuratMasukValidation.CREATE, req.body);
 
+      // get files
+      const files = req.files as Express.Multer.File[];
+
+      // cek files
+      if (!files || files.length === 0) {
+        return res.status(400).json({
+          status: "failed",
+          message: "file not found",
+          data: null,
+        });
+      }
+
       // call service
       const response = await SuratMasukService.create({
         ...body,
-        dokumen: req.file?.filename || "",
+        dokumen: files.map((file) => file.filename),
       });
 
       //   cek response
       if (!response) {
         // delete uploaded file if exists
-        if (req.file) {
-          await FileService.deleteFileFromRequest(req.file.path);
+        if (req.files) {
+          await FileService.deleteFileFromRequest(
+            files.map((file) => file.path)
+          );
         }
         return res.status(400).json({
           status: "failed",
@@ -50,8 +64,10 @@ export class SuratMasukController {
       });
     } catch (error) {
       // delete file if exists
-      if (req.file) {
-        await FileService.deleteFileFromRequest(req.file.path);
+      if (req.files) {
+        const files = req.files as Express.Multer.File[];
+        // delete file
+        await FileService.deleteFileFromRequest(files.map((file) => file.path));
       }
 
       // call next with error
@@ -83,7 +99,7 @@ export class SuratMasukController {
       }
 
       return res.status(200).json({
-        status: "failed",
+        status: "success",
         message: "berhasil menemukan data",
         data: response,
       });

@@ -1,9 +1,10 @@
 import { type FC } from "react";
 import { formatDateID } from "../../utils/utils";
 import { X } from "lucide-react";
+import type { SuratMasukResponseType } from "../../models/suratMasuk-model";
 
 type Props = {
-  data: any;
+  data: SuratMasukResponseType;
   handleClose: () => void;
 };
 
@@ -26,17 +27,17 @@ const ModalDetailSurat: FC<Props> = ({ data, handleClose }) => {
 
       {/* content */}
       <div className="w-full flex flex-col justify-start items-start mt-6 gap-3">
-        <ComponentData label="nomor surat" value={data.nomor_surat} />
+        <ComponentData label="nomor surat" value={data.nomorSurat} />
         <ComponentData
           label="tanggal kirim"
-          value={formatDateID(data.tanggal_kirim)}
+          value={formatDateID(new Date(data.tanggalKirim))}
         />
         <ComponentData label="perihal" value={data.perihal} />
         <ComponentData label="tujuan" value={data.tujuan} />
         <ComponentData label="status" value={data.tujuan} />
         <ComponentData
-          label="jumalah surat"
-          value={`${data.jumlah_surat} dokumen`}
+          label="jumlah surat"
+          value={`${data.dokumen.length} Dokumen`}
         />
       </div>
     </div>

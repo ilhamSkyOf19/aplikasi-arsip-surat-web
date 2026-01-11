@@ -2,24 +2,27 @@ import clsx from "clsx";
 import { Calendar, ChevronDown, Search } from "lucide-react";
 import { useEffect, useRef, useState, type FC, type RefObject } from "react";
 import { formatDateNumber, getTodayLocal } from "../../utils/utils";
+import type { FilterData } from "../../models/suratMasuk-model";
 
 // time
-const timeList: string[] = ["today", "yesterday", "this month"];
 
-const BoxSearch: FC = () => {
+type Props = {
+  handleFilter: (data: FilterData) => void;
+};
+
+const BoxSearch: FC<Props> = ({ handleFilter }) => {
+  // state sarch
+  const [isSearch, setIsSearch] = useState<string>("");
   // state modal filter
   const [isModalFilterDate, setIsModalFilterDate] = useState<boolean>(false);
   // state date
   const [isDateFilter, setIsDateFilter] = useState<{
-    from: string;
-    to: string;
+    from?: string;
+    to?: string;
   }>({
-    from: getTodayLocal(),
-    to: getTodayLocal(),
+    from: "",
+    to: "",
   });
-
-  // state filter time
-  const [isTime, setIsTime] = useState<string>("today");
 
   // handle close modal filter
   const handleOpenModalFilterDate = () => {
@@ -49,15 +52,7 @@ const BoxSearch: FC = () => {
       to: getTodayLocal(),
     });
 
-    // set is time
-    setIsTime("today");
-
     // close modal
-    setIsModalFilterDate(false);
-  };
-
-  // handle apply filter
-  const handleApplyFilter = () => {
     setIsModalFilterDate(false);
   };
 
@@ -80,6 +75,23 @@ const BoxSearch: FC = () => {
     };
   }, []);
 
+  // handle filter after 1 seconds
+  useEffect(() => {
+    const setTime = setTimeout(() => {
+      handleFilter({
+        from:
+          isDateFilter.from &&
+          new Date(isDateFilter.from + "T00:00:00").toISOString(),
+        to:
+          isDateFilter.to &&
+          new Date(isDateFilter.to + "T23:59:59").toISOString(),
+        search: isSearch,
+      });
+    }, 500);
+
+    return () => clearTimeout(setTime);
+  }, [isDateFilter, isSearch]);
+
   return (
     <div className="w-full h-12 flex flex-row justify-between items-center gap-4">
       {/* search */}
@@ -91,6 +103,7 @@ const BoxSearch: FC = () => {
           type="text"
           name={"search"}
           id="search"
+          onChange={(e) => setIsSearch(e.target.value)}
           placeholder={"Cari data ..."}
           className="w-full h-full border-none outline-none text-base placeholder:text-sm font-medium"
         />
@@ -106,7 +119,7 @@ const BoxSearch: FC = () => {
           className="px-4 h-full flex flex-row justify-start items-center bg-white shadow-[0_2px_10px_1px_rgba(0,0,0,0.05)] rounded-lg gap-2"
         >
           <Calendar size={24} />
-          <span className="text-sm font-medium">Any Date</span>
+          <span className="text-sm font-medium">Filter Tanggal</span>
 
           <ChevronDown
             size={24}
@@ -121,8 +134,8 @@ const BoxSearch: FC = () => {
         <div
           ref={refFilterAnyDate}
           className={clsx(
-            "w-80 h-80 bg-white shadow-[0_0_20px_2px_rgba(0,0,0,0.1)] flex flex-col justify-start items-start absolute top-[110%] z-40 rounded-md transition-all duration-300 ease-in-out overflow-hidden overflow-y-scroll scrollbar-hidden",
-            isModalFilterDate ? "max-h-80" : "max-h-0 shadow-none"
+            "w-80 h-43 bg-white shadow-[0_0_20px_2px_rgba(0,0,0,0.1)] flex flex-col justify-start items-start absolute top-[110%] z-40 rounded-md transition-all duration-300 ease-in-out overflow-hidden overflow-y-scroll scrollbar-hidden",
+            isModalFilterDate ? "max-h-43" : "max-h-0 shadow-none"
           )}
         >
           <div className="w-full h-full flex flex-col justify-start items-center py-4 px-4 gap-2">
@@ -133,34 +146,17 @@ const BoxSearch: FC = () => {
                 type="from"
                 refInput={refInputDateFrom}
                 handleDate={handleSetDate}
-                label={isDateFilter.from}
+                label={isDateFilter.from ?? ""}
                 to={isDateFilter.to}
               />
               <BoxInputDate
                 type="to"
                 refInput={refInputDateTo}
                 handleDate={handleSetDate}
-                label={isDateFilter.to}
+                label={isDateFilter.to ?? ""}
                 from={isDateFilter.from}
               />
             </div>
-
-            {/* time */}
-            {timeList.map((item, index) => (
-              <button
-                key={index}
-                type="button"
-                onClick={() => setIsTime(item)}
-                className={clsx(
-                  "w-full py-2 rounded-sm border border-primary-brown transition-all duration-200 ease-in-out ",
-                  item === isTime
-                    ? "bg-primary-brown text-white"
-                    : "bg-white border hover:bg-primary-black/10"
-                )}
-              >
-                <span className="text-sm font-medium capitalize">{item}</span>
-              </button>
-            ))}
 
             {/* button action */}
             <div className="w-full flex flex-row justify-between items-center gap-3 mt-4">
@@ -171,17 +167,6 @@ const BoxSearch: FC = () => {
                 className="py-2 flex-1 border border-primary-brown rounded-sm hover:bg-primary-black/10 transition-all duration-200 ease-in-out"
               >
                 <span className="text-sm font-medium capitalize">reset</span>
-              </button>
-
-              {/* apply */}
-              <button
-                onClick={() => handleApplyFilter()}
-                type="button"
-                className="py-2 flex-1 border border-primary-brown rounded-sm bg-primary-brown hover:bg-primary-dark-brown transition-all duration-200 ease-in-out"
-              >
-                <span className="text-sm font-medium capitalize text-white">
-                  apply
-                </span>
               </button>
             </div>
           </div>
@@ -210,7 +195,9 @@ const BoxInputDate: FC<BoxInputDateProps> = ({
 }) => {
   return (
     <div className="w-full flex flex-col justify-start items-start gap-1">
-      <span className="flex-1 font-medium text-sm capitalize">{type}</span>
+      <span className="flex-1 font-medium text-xs capitalize">
+        {type === "from" ? "dari" : "sampai"}
+      </span>
       {/* input date */}
       <div className="w-full h-8 border border-primary-brown flex items-center px-2 gap-2 py-5 rounded-sm relative">
         <input
@@ -222,7 +209,7 @@ const BoxInputDate: FC<BoxInputDateProps> = ({
             if (!value) return;
             handleDate(type, getTodayLocal(new Date(value)));
           }}
-          max={to && to}
+          max={to ? to : getTodayLocal()}
           min={from && from}
         />
 
@@ -238,7 +225,7 @@ const BoxInputDate: FC<BoxInputDateProps> = ({
         {/* label */}
         <div className="flex-1 h-8 z-20 flex flex-row justify-start items-center">
           <span className="text-xs font-medium z-20">
-            {formatDateNumber(new Date(label))}
+            {formatDateNumber(label ? new Date(label) : new Date())}
           </span>
         </div>
       </div>

@@ -5,7 +5,7 @@ export type SuratMasukType = {
   perihal: string;
   tujuan: string;
   status: "BARU" | "SELESAI";
-  dokumen: string;
+  dokumen: string[];
   createdAt: Date;
   updatedAt: Date;
 };

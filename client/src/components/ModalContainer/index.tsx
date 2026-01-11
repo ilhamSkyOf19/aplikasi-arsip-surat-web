@@ -20,6 +20,7 @@ const ModalContainer: FC<Props> = ({
       isOpen={active}
       onRequestClose={handleClose}
       bodyOpenClassName="modal-open"
+      appElement={document.getElementById("root")!}
       style={{
         overlay: {
           backgroundColor: "rgba(0,0,0,0.7)",

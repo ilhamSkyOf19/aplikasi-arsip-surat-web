@@ -31,7 +31,7 @@ model SuratMasuk {
   perihal      String
   tujuan       String
   status       status   @default(BARU)
-  dokumen      String
+  dokumen      Json
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

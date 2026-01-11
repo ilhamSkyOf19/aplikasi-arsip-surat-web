@@ -41,7 +41,7 @@ const CardData: FC<Props> = ({
       </h3>
 
       <h3 className="basis-[20%] text-sm font-medium">
-        {formatDateID(tanggalKirim)}
+        {formatDateID(new Date(tanggalKirim))}
       </h3>
 
       <h3 className="basis-[20%] text-sm font-medium">
