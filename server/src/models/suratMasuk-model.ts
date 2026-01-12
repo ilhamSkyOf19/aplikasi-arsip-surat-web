@@ -40,10 +40,3 @@ export const toSuratMasukResponseType = (
     updatedAt: response.updatedAt,
   };
 };
-
-// filter
-export type FilterData = {
-  from?: string;
-  to?: string;
-  search?: string;
-};

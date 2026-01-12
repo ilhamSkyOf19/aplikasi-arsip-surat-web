@@ -73,7 +73,11 @@ function BoxInputDate<TFieldValues extends FieldValues = any>({
         </button>
 
         {/* label */}
-        <div className="flex-1 h-8 z-20 flex flex-row justify-start items-center">
+        <button
+          type="button"
+          onClick={() => refInputDate.current?.showPicker()}
+          className="flex-1 h-8 z-20 flex flex-row justify-start items-center"
+        >
           <span
             className={clsx(
               "text-sm font-medium z-20",
@@ -82,7 +86,7 @@ function BoxInputDate<TFieldValues extends FieldValues = any>({
           >
             {isValue ? isValue : "Masukan tanggal"}
           </span>
-        </div>
+        </button>
       </div>
       {/* error message */}
       <ErrorMessage errorMessage={fieldState.error?.message} />

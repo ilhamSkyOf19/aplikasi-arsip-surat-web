@@ -23,6 +23,7 @@ const InputSuratMasukPage: FC = () => {
   const { data: dataSuratMasuk } = useQuery({
     queryKey: ["suratMasukUpdate", id],
     queryFn: () => SuratMasukService.readDetail(+id!),
+    enabled: typeof id === "number" && !isNaN(id),
   });
 
   // navigate
@@ -114,11 +115,11 @@ const InputSuratMasukPage: FC = () => {
   };
 
   return (
-    <div className="w-full h-screen flex flex-col justify-start items-start">
+    <main className="w-full h-screen flex flex-col justify-start items-start">
       {/* header */}
       <HeaderPage
-        title="tambah surat masuk"
-        subTitle="Silahkan Tambah Surat Masuk"
+        title={id ? "update surat masuk" : "tambah surat masuk"}
+        subTitle={`Silahkan ${id ? "Update" : "Tambah"} Surat Masuk`}
       />
 
       {/* from input */}
@@ -190,7 +191,7 @@ const InputSuratMasukPage: FC = () => {
           <ButtonSubmit label="SUBMIT" loading={isPending} />
         </div>
       </form>
-    </div>
+    </main>
   );
 };
 

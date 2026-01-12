@@ -2,23 +2,42 @@ import { type FC } from "react";
 import { formatDateID } from "../../utils/utils";
 import { X } from "lucide-react";
 import type { SuratMasukResponseType } from "../../models/suratMasuk-model";
-import { useDeleteSuratMasuk } from "../../hooks/useDelete";
+import {
+  useDeleteSuratKeluar,
+  useDeleteSuratMasuk,
+} from "../../hooks/useDelete";
 import ButtonUpdateText from "../ButtonUpdateText";
 import ButtonDeleteText from "../ButtonDeleteText";
+import type { SuratKeluarResponseType } from "../../models/suratKeluar-model";
 
 type Props = {
-  data: SuratMasukResponseType;
+  type: "suratKeluar" | "suratMasuk";
+  data: SuratMasukResponseType | SuratKeluarResponseType;
+  tanggal: Date;
+  penerima?: string;
+  pengirim?: string;
   handleClose: () => void;
 };
 
-const ModalDetailSurat: FC<Props> = ({ data, handleClose }) => {
+const ModalDetailSurat: FC<Props> = ({
+  data,
+  handleClose,
+  type,
+  tanggal,
+  penerima,
+  pengirim,
+}) => {
   // call hoks
-  const { deleteWithRefresh } = useDeleteSuratMasuk();
+  const { deleteSuratMasukWithRefresh } = useDeleteSuratMasuk();
+  const { deleteSuratKeluarWithRefresh } = useDeleteSuratKeluar();
 
   // handle delete
   const handleDelete = async (id: number) => {
     // delete
-    const response = await deleteWithRefresh(id);
+    const response =
+      type === "suratMasuk"
+        ? await deleteSuratMasukWithRefresh(id)
+        : await deleteSuratKeluarWithRefresh(id);
 
     // cek
     if (!response) return;
@@ -52,11 +71,14 @@ const ModalDetailSurat: FC<Props> = ({ data, handleClose }) => {
         <div className="w-full flex flex-col justify-start items-start mt-6 gap-3">
           <ComponentData label="nomor surat" value={data.nomorSurat} />
           <ComponentData
-            label="tanggal masuk"
-            value={formatDateID(new Date(data.tanggalMasuk))}
+            label={type === "suratMasuk" ? "tanggal masuk" : "tanggal keluar"}
+            value={formatDateID(new Date(tanggal))}
           />
           <ComponentData label="perihal" value={data.perihal} />
-          <ComponentData label="tujuan" value={data.pengirim} />
+          <ComponentData
+            label={type === "suratMasuk" ? "pengirim" : "penerima"}
+            value={penerima || pengirim || ""}
+          />
           <ComponentData label="status" value={data.status} />
           <ComponentData
             label="jumlah surat"
@@ -68,8 +90,10 @@ const ModalDetailSurat: FC<Props> = ({ data, handleClose }) => {
         <div className="w-full flex flex-row justify-evenly items-center mt-8">
           {/* button update */}
           <ButtonUpdateText
-            link={`/surat-masuk/update/${data.id}`}
-            from="/surat-masuk"
+            link={`/surat-${
+              type === "suratMasuk" ? "masuk" : "keluar"
+            }/update/${data.id}`}
+            from={`/surat-${type === "suratMasuk" ? "masuk" : "keluar"}`}
           />
           {/* button delete */}
           <ButtonDeleteText handleDelete={() => handleDelete(data.id)} />

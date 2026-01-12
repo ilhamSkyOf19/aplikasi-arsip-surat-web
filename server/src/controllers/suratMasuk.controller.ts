@@ -1,6 +1,5 @@
 import { NextFunction, Request, Response } from "express";
 import {
-  FilterData,
   SuratMasukCreateRequestType,
   SuratMasukResponseType,
   SuratMasukUpdateRequestType,
@@ -11,6 +10,7 @@ import { SuratMasukValidation } from "../validations/suratMasuk-validation";
 import { SuratMasukService } from "../services/suratMasuk.service";
 import { FileService } from "../services/file.service";
 import { stat } from "node:fs";
+import { FilterData } from "../types/types";
 
 export class SuratMasukController {
   // create

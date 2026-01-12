@@ -94,7 +94,7 @@ const SuratMasukPage: FC = () => {
           <h3 className="basis-[20%] text-base font-semibold">No Surat</h3>
           <h3 className="basis-[20%] text-base font-semibold">Tanggal Masuk</h3>
           <h3 className="basis-[20%] text-base font-semibold">Perihal</h3>
-          <h3 className="basis-[20%] text-base font-semibold">Tujuan</h3>
+          <h3 className="basis-[20%] text-base font-semibold">Pengirim</h3>
           <h3 className="basis-[10%] text-base font-semibold">Status</h3>
           <h3 className="basis-[5%] text-base text-center font-semibold">
             Action
@@ -113,19 +113,24 @@ const SuratMasukPage: FC = () => {
           ) : dataSuratMasuk?.data && dataSuratMasuk?.data.length > 0 ? (
             dataSuratMasuk.data.map((item, index) => (
               <CardData
+                type="suratMasuk"
                 key={item.id}
                 id={item.id}
                 handleOpenModal={() => handleOpenModal(item.id)}
                 index={index}
                 nomorSurat={item.nomorSurat}
                 perihal={item.perihal}
-                tanggalMasuk={item.tanggalMasuk}
+                tanggal={item.tanggalMasuk}
                 status={item.status}
-                pengirim={item.pengirim}
+                pengirimOrPenerima={item.pengirim}
               />
             ))
           ) : (
-            <p>tidak ada data</p>
+            <div className="w-full h-32 flex flex-col justify-center items-center">
+              <p className="text-base font-medium capitalize">
+                Data tidak tersedia
+              </p>
+            </div>
           )}
         </div>
       </div>
@@ -137,6 +142,9 @@ const SuratMasukPage: FC = () => {
       >
         {isModal.data ? (
           <ModalDetailSurat
+            tanggal={isModal.data.tanggalMasuk}
+            pengirim={isModal.data.pengirim}
+            type="suratMasuk"
             data={isModal.data ?? undefined}
             handleClose={() => setIsModal({ active: false, data: undefined })}
           />

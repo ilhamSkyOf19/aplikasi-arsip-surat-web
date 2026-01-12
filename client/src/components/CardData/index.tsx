@@ -1,15 +1,19 @@
 import { type FC } from "react";
 import { formatDateID, sliceText } from "../../utils/utils";
 import { Pencil, Trash } from "lucide-react";
-import { useDeleteSuratMasuk } from "../../hooks/useDelete";
+import {
+  useDeleteSuratKeluar,
+  useDeleteSuratMasuk,
+} from "../../hooks/useDelete";
 import { useNavigate } from "react-router-dom";
 
 type Props = {
+  type: "suratMasuk" | "suratKeluar";
   id: number;
   nomorSurat: string;
-  tanggalMasuk: Date;
+  tanggal: Date;
   perihal: string;
-  pengirim: string;
+  pengirimOrPenerima: string;
   status: string;
   index: number;
   handleOpenModal: () => void;
@@ -19,14 +23,16 @@ const CardData: FC<Props> = ({
   nomorSurat,
   perihal,
   status,
-  tanggalMasuk,
-  pengirim,
+  tanggal,
+  pengirimOrPenerima,
   index,
   handleOpenModal,
   id,
+  type,
 }) => {
   // use delete
-  const { deleteWithRefresh } = useDeleteSuratMasuk();
+  const { deleteSuratMasukWithRefresh } = useDeleteSuratMasuk();
+  const { deleteSuratKeluarWithRefresh } = useDeleteSuratKeluar();
 
   // navigate
   const navigate = useNavigate();
@@ -50,7 +56,7 @@ const CardData: FC<Props> = ({
       </h3>
 
       <h3 className="basis-[20%] text-sm font-medium">
-        {formatDateID(new Date(tanggalMasuk))}
+        {formatDateID(new Date(tanggal))}
       </h3>
 
       <h3 className="basis-[20%] text-sm font-medium">
@@ -58,7 +64,7 @@ const CardData: FC<Props> = ({
       </h3>
 
       <h3 className="basis-[20%] text-sm font-medium">
-        {sliceText(pengirim, 16)}
+        {sliceText(pengirimOrPenerima, 16)}
       </h3>
 
       <h3 className="basis-[10%] text-sm font-medium">{status}</h3>
@@ -68,11 +74,16 @@ const CardData: FC<Props> = ({
         {/* update */}
         <button
           onClick={(e) => {
-            navigate(`/surat-masuk/update/${id}`, {
-              state: {
-                from: "surat-masuk",
-              },
-            }),
+            navigate(
+              `/surat-${
+                type === "suratMasuk" ? "masuk" : "keluar"
+              }/update/${id}`,
+              {
+                state: {
+                  from: "surat-keluar",
+                },
+              }
+            ),
               e.stopPropagation();
           }}
           type="button"
@@ -84,7 +95,10 @@ const CardData: FC<Props> = ({
         {/* delete */}
         <button
           onClick={(e) => {
-            deleteWithRefresh(id), e.stopPropagation();
+            type === "suratMasuk"
+              ? deleteSuratMasukWithRefresh(id)
+              : deleteSuratKeluarWithRefresh(id),
+              e.stopPropagation();
           }}
           onKeyDown={(e) => e.stopPropagation()}
           type="button"

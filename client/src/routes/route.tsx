@@ -5,6 +5,8 @@ import { UserService } from "../services/user.service";
 import DashboardLayout from "../layouts/DashboardLayout";
 import SuratMasukPage from "../pages/SuratMasukPage";
 import InputSuratMasukPage from "../pages/InputSuratMasukPage";
+import SuratKeluarPage from "../pages/SuratKeluarPage";
+import InputSuratKeluarPage from "../pages/InputSuratKeluarPage";
 
 const route = createBrowserRouter([
   {
@@ -32,7 +34,15 @@ const route = createBrowserRouter([
       },
       {
         path: "/surat-keluar",
-        element: <HomePage />,
+        element: <SuratKeluarPage />,
+      },
+      {
+        path: "/surat-keluar/tambah",
+        element: <InputSuratKeluarPage />,
+      },
+      {
+        path: "/surat-keluar/update/:id",
+        element: <InputSuratKeluarPage />,
       },
     ],
   },

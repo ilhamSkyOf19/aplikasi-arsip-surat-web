@@ -38,3 +38,19 @@ model SuratMasuk {
   @@index([nomorSurat])
   @@fulltext([perihal, pengirim])
 }
+
+// surat masuk 
+model SuratKeluar {
+  id            Int      @id @default(autoincrement())
+  nomorSurat    String
+  tanggalKeluar DateTime
+  perihal       String
+  penerima      String
+  status        status   @default(BARU)
+  dokumen       Json
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([nomorSurat])
+  @@fulltext([perihal, penerima])
+}

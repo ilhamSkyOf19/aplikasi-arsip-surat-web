@@ -1,11 +1,11 @@
 import prisma from "../lib/prismaClient";
 import {
-  FilterData,
   SuratMasukCreateRequestType,
   SuratMasukResponseType,
   SuratMasukUpdateRequestType,
   toSuratMasukResponseType,
 } from "../models/suratMasuk-model";
+import { FilterData } from "../types/types";
 import { getEndOfToday, getStartOfToday } from "../utils/utils";
 
 export class SuratMasukService {

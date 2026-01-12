@@ -1,0 +1,81 @@
+import api from "../libs/axios";
+import type {
+  FilterData,
+  SuratKeluarResponseType,
+} from "../models/suratKeluar-model";
+import type { ResponseType } from "../types/responseType";
+
+export class SuratKeluarService {
+  // read all
+  static async readAll({
+    from,
+    search,
+    to,
+  }: FilterData): Promise<ResponseType<SuratKeluarResponseType[] | null>> {
+    // call api
+    const response = await api
+      .get("/surat-keluar/read-all", {
+        params: {
+          from,
+          to,
+          search,
+        },
+      })
+      .then((res) => res.data);
+
+    // return
+    return response;
+  }
+
+  // create
+  static async create(
+    req: FormData
+  ): Promise<ResponseType<SuratKeluarResponseType | null>> {
+    // call api
+    const response = await api
+      .post("/surat-Keluar/create", req)
+      .then((res) => res.data);
+
+    // return
+    return response;
+  }
+
+  // create
+  static async update(req: {
+    id: number;
+    data: FormData;
+  }): Promise<ResponseType<SuratKeluarResponseType | null>> {
+    // call api
+    const response = await api
+      .patch(`/surat-Keluar/update/${req.id}`, req.data)
+      .then((res) => res.data);
+
+    // return
+    return response;
+  }
+
+  // read detail
+  static async readDetail(
+    id: number
+  ): Promise<ResponseType<SuratKeluarResponseType | null>> {
+    // call api
+    const response = await api
+      .get(`/surat-Keluar/read-detail/${id}`)
+      .then((res) => res.data);
+
+    return response;
+  }
+
+  // delete by id
+  static async deleteById(
+    id: number
+  ): Promise<ResponseType<SuratKeluarResponseType | null>> {
+    // call api
+    const response = await api
+      .delete(`/surat-Keluar/delete/${id}`)
+      .then((res) => res.data);
+
+    // return response
+    return response;
+  }
+}
