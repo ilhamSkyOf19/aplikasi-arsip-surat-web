@@ -21,14 +21,18 @@ export type SuratMasukCreateRequestType = Pick<
 // update
 export type SuratMasukUpdateRequestType = Partial<SuratMasukCreateRequestType>;
 
+// response with pagination
+export type SuratMasukWithPaginationResponseType = {
+  data: SuratMasukResponseType[];
+  meta: {
+    currentPage: number;
+    totalPage: number;
+    totalData: number;
+    pageSize: number;
+  };
+};
+
 // response
 export type SuratMasukResponseType = Omit<SuratMasukType, "dokumen"> & {
   dokumen: string[];
-};
-
-// filter
-export type FilterData = {
-  from?: string;
-  to?: string;
-  search?: string;
 };

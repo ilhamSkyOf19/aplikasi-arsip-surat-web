@@ -2,12 +2,12 @@ import clsx from "clsx";
 import { Calendar, ChevronDown, Search } from "lucide-react";
 import { useEffect, useRef, useState, type FC, type RefObject } from "react";
 import { formatDateNumber, getTodayLocal } from "../../utils/utils";
-import type { FilterData } from "../../models/suratMasuk-model";
+import type { FilterData } from "../../types/types";
 
 // time
 
 type Props = {
-  handleFilter: (data: FilterData) => void;
+  handleFilter: (data: Omit<FilterData, "page">) => void;
 };
 
 const BoxSearch: FC<Props> = ({ handleFilter }) => {

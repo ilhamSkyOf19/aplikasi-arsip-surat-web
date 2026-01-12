@@ -3,6 +3,7 @@ import {
   SuratMasukCreateRequestType,
   SuratMasukResponseType,
   SuratMasukUpdateRequestType,
+  SuratMasukWithPaginationResponseType,
 } from "../models/suratMasuk-model";
 import { ResponseType } from "../types/responseTye";
 import { validation } from "../validations/validation";
@@ -81,15 +82,20 @@ export class SuratMasukController {
   //   read all
   static async readAll(
     req: Request<{}, {}, {}, FilterData>,
-    res: Response<ResponseType<SuratMasukResponseType[] | null>>,
+    res: Response<ResponseType<SuratMasukWithPaginationResponseType | null>>,
     next: NextFunction
   ) {
     try {
       // get query
-      const { from, search, to } = req.query;
+      const { from, search, to, page } = req.query;
 
       // call service
-      const response = await SuratMasukService.readAll({ from, search, to });
+      const response = await SuratMasukService.readAll({
+        from,
+        search,
+        to,
+        page: page,
+      });
 
       //   cek response
       if (!response) {

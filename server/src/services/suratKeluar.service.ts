@@ -3,6 +3,7 @@ import {
   SuratKeluarCreateRequestType,
   SuratKeluarResponseType,
   SuratKeluarUpdateRequestType,
+  SuratKeluarWithPaginationResponseType,
   toSuratKeluarResponseType,
 } from "../models/suratkeluar-model";
 import { FilterData } from "../types/types";
@@ -32,52 +33,63 @@ export class SuratKeluarService {
     from,
     search,
     to,
-  }: FilterData): Promise<SuratKeluarResponseType[] | null> {
-    // page
-    const page = 1;
+    page = "1",
+  }: FilterData): Promise<SuratKeluarWithPaginationResponseType | null> {
+    const pageSize = 5;
+    const currentPage = +page < 1 ? 1 : +page;
 
-    // page size
-    const pageSize = 6;
+    // filter reusable
+    const whereCondition = {
+      AND: [
+        search
+          ? {
+              OR: [
+                { nomorSurat: { contains: search } },
+                { perihal: { contains: search } },
+                { penerima: { contains: search } },
+              ],
+            }
+          : {},
 
-    // call model
-    const response = await prisma.suratKeluar.findMany({
-      where: {
-        AND: [
-          // keyword search di 3 field, optional
-          search
-            ? {
-                OR: [
-                  { nomorSurat: { contains: search } },
-                  { perihal: { contains: search } },
-                  { penerima: { contains: search } },
-                ],
-              }
-            : {},
-
-          // filter tanggal, optional
-          {
-            tanggalKeluar: {
-              gte: from ? new Date(from) : getStartOfToday(),
-              lte: to ? new Date(to) : getEndOfToday(),
-            },
+        {
+          tanggalKeluar: {
+            gte: from ? new Date(from) : getStartOfToday(),
+            lte: to ? new Date(to) : getEndOfToday(),
           },
-        ],
-      },
-      // skip: (page - 1) * pageSize, // skip 10 data pertama
-      // take: pageSize,
+        },
+      ],
+    };
+
+    // total data
+    const totalData = await prisma.suratKeluar.count({
+      where: whereCondition,
+    });
+
+    // get total page
+    const totalPage = Math.ceil(totalData / pageSize);
+
+    // ambil data per halaman
+    const response = await prisma.suratKeluar.findMany({
+      where: whereCondition,
+      skip: (currentPage - 1) * pageSize,
+      take: pageSize,
       orderBy: { tanggalKeluar: "desc" },
     });
 
-    // cek
-    if (!response) return null;
-
-    // return
-    return response.map((response) =>
-      toSuratKeluarResponseType({
-        ...response,
-        dokumen: response.dokumen as string[],
-      })
-    );
+    return {
+      data: response.map((item) =>
+        toSuratKeluarResponseType({
+          ...item,
+          dokumen: item.dokumen as string[],
+        })
+      ),
+      meta: {
+        currentPage,
+        totalData,
+        totalPage,
+        pageSize,
+      },
+    };
   }
 
   // read by id

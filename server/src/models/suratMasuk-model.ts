@@ -24,6 +24,17 @@ export type SuratMasukUpdateRequestType = Partial<SuratMasukCreateRequestType>;
 // response
 export type SuratMasukResponseType = SuratMasukType;
 
+// response with pagination
+export type SuratMasukWithPaginationResponseType = {
+  data: SuratMasukResponseType[];
+  meta: {
+    currentPage: number;
+    totalPage: number;
+    totalData: number;
+    pageSize: number;
+  };
+};
+
 // to response
 export const toSuratMasukResponseType = (
   response: SuratMasukType

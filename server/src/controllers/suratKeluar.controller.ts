@@ -8,6 +8,7 @@ import {
   SuratKeluarCreateRequestType,
   SuratKeluarResponseType,
   SuratKeluarUpdateRequestType,
+  SuratKeluarWithPaginationResponseType,
 } from "../models/suratkeluar-model";
 import { SuratKeluarValidation } from "../validations/suratKeluar-validation";
 
@@ -80,15 +81,20 @@ export class SuratKeluarController {
   //   read all
   static async readAll(
     req: Request<{}, {}, {}, FilterData>,
-    res: Response<ResponseType<SuratKeluarResponseType[] | null>>,
+    res: Response<ResponseType<SuratKeluarWithPaginationResponseType | null>>,
     next: NextFunction
   ) {
     try {
       // get query
-      const { from, search, to } = req.query;
+      const { from, search, to, page } = req.query;
 
       // call service
-      const response = await SuratKeluarService.readAll({ from, search, to });
+      const response = await SuratKeluarService.readAll({
+        from,
+        search,
+        to,
+        page,
+      });
 
       //   cek response
       if (!response) {

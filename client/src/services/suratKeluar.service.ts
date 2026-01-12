@@ -1,9 +1,10 @@
 import api from "../libs/axios";
 import type {
-  FilterData,
   SuratKeluarResponseType,
+  SuratKeluarWithPaginationResponseType,
 } from "../models/suratKeluar-model";
 import type { ResponseType } from "../types/responseType";
+import type { FilterData } from "../types/types";
 
 export class SuratKeluarService {
   // read all
@@ -11,7 +12,10 @@ export class SuratKeluarService {
     from,
     search,
     to,
-  }: FilterData): Promise<ResponseType<SuratKeluarResponseType[] | null>> {
+    page,
+  }: FilterData): Promise<
+    ResponseType<SuratKeluarWithPaginationResponseType | null>
+  > {
     // call api
     const response = await api
       .get("/surat-keluar/read-all", {
@@ -19,6 +23,7 @@ export class SuratKeluarService {
           from,
           to,
           search,
+          page,
         },
       })
       .then((res) => res.data);

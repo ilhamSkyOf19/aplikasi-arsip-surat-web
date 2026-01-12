@@ -25,6 +25,17 @@ export type SuratKeluarUpdateRequestType =
 // response
 export type SuratKeluarResponseType = SuratKeluarType;
 
+// response with pagination
+export type SuratKeluarWithPaginationResponseType = {
+  data: SuratKeluarResponseType[];
+  meta: {
+    currentPage: number;
+    totalPage: number;
+    totalData: number;
+    pageSize: number;
+  };
+};
+
 // to response
 export const toSuratKeluarResponseType = (
   response: SuratKeluarType

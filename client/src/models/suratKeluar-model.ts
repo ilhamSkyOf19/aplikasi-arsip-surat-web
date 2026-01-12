@@ -27,9 +27,13 @@ export type SuratKeluarResponseType = Omit<SuratKeluarType, "dokumen"> & {
   dokumen: string[];
 };
 
-// filter
-export type FilterData = {
-  from?: string;
-  to?: string;
-  search?: string;
+// response with pagination
+export type SuratKeluarWithPaginationResponseType = {
+  data: SuratKeluarResponseType[];
+  meta: {
+    currentPage: number;
+    totalPage: number;
+    totalData: number;
+    pageSize: number;
+  };
 };

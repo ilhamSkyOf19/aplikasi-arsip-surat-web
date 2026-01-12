@@ -5,26 +5,40 @@ import ModalContainer from "../../components/ModalContainer";
 import ModalDetailSurat from "../../components/ModalDetailSurat";
 import { useQuery } from "@tanstack/react-query";
 import { SuratMasukService } from "../../services/suratMasuk.service";
-import type {
-  FilterData,
-  SuratMasukResponseType,
-} from "../../models/suratMasuk-model";
+import type { SuratMasukResponseType } from "../../models/suratMasuk-model";
 import HeaderPage from "../../components/HeaderPage";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useShowingRange } from "../../hooks/useShowingRange";
+import Pagination from "../../components/Pagination";
+import type { FilterData } from "../../types/types";
 
 const SuratMasukPage: FC = () => {
   // navigate
   const navigate = useNavigate();
 
+  // search params
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // page
+  const page = Number(searchParams.get("page") ?? 1);
+
+  // handle change page
+  const handleChangePage = (page: number) => {
+    setSearchParams((prev) => {
+      prev.set("page", page.toString());
+      return prev;
+    });
+  };
+
   // state search
-  const [isFilter, setIsFilter] = useState<FilterData>({
+  const [isFilter, setIsFilter] = useState<Omit<FilterData, "page">>({
     from: "",
     to: "",
     search: "",
   });
 
   // handle filter
-  const handleFilter = (data: FilterData) => {
+  const handleFilter = (data: Omit<FilterData, "page">) => {
     setIsFilter((prev) => ({
       ...prev,
       ...data,
@@ -42,28 +56,36 @@ const SuratMasukPage: FC = () => {
 
   // query
   const { data: dataSuratMasuk, isLoading } = useQuery({
-    queryKey: ["suratMasuk", isFilter],
-    queryFn: () => SuratMasukService.readAll(isFilter),
+    queryKey: ["suratMasuk", page, isFilter.search, isFilter.from, isFilter.to],
+    queryFn: () =>
+      SuratMasukService.readAll({ ...isFilter, page: page.toString() }),
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
 
   // handle open modal
   const handleOpenModal = (id: number) => {
-    if (dataSuratMasuk?.data && dataSuratMasuk.data.length > 0) {
+    if (dataSuratMasuk?.data?.data && dataSuratMasuk.data?.data?.length > 0) {
       setIsModal({
         active: true,
-        data: dataSuratMasuk?.data.find((data) => data.id === id),
+        data: dataSuratMasuk?.data?.data.find((data) => data.id === id),
       });
     }
   };
 
+  // // set showing
+  const { start, end } = useShowingRange(
+    dataSuratMasuk?.data?.meta.currentPage,
+    dataSuratMasuk?.data?.meta.pageSize,
+    dataSuratMasuk?.data?.data.length
+  );
+
   return (
-    <div className="w-full flex flex-col justify-start items-start relative">
+    <div className="w-full h-full flex flex-col justify-start items-start relative">
       {/* header */}
       <HeaderPage
         title="surat masuk"
-        subTitle={`${dataSuratMasuk?.data?.length} data ditemukan`}
+        subTitle={`${dataSuratMasuk?.data?.data?.length} data ditemukan`}
       />
 
       {/* button tambah */}
@@ -110,8 +132,8 @@ const SuratMasukPage: FC = () => {
                 className="w-full flex flex-row justify-start items-center h-13 px-5 bg-gray-200 rounded-lg shadow-[0_6px_10px_0_rgba(0,0,0,0.05)] hover:bg-primary-black/10 transition-all duration-200 ease-in-out cursor-pointer relative animate-pulse"
               />
             ))
-          ) : dataSuratMasuk?.data && dataSuratMasuk?.data.length > 0 ? (
-            dataSuratMasuk.data.map((item, index) => (
+          ) : dataSuratMasuk?.data && dataSuratMasuk?.data?.data.length > 0 ? (
+            dataSuratMasuk.data.data.map((item, index) => (
               <CardData
                 type="suratMasuk"
                 key={item.id}
@@ -134,6 +156,16 @@ const SuratMasukPage: FC = () => {
           )}
         </div>
       </div>
+
+      {/* pagination */}
+      <Pagination
+        start={start}
+        end={end}
+        totalData={dataSuratMasuk?.data?.meta.totalData ?? 0}
+        totalPage={dataSuratMasuk?.data?.meta.totalPage ?? 0}
+        handlePage={handleChangePage}
+        currentPage={dataSuratMasuk?.data?.meta.currentPage ?? 0}
+      />
 
       {/* modal */}
       <ModalContainer
