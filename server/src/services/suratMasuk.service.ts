@@ -3,6 +3,7 @@ import {
   FilterData,
   SuratMasukCreateRequestType,
   SuratMasukResponseType,
+  SuratMasukUpdateRequestType,
   toSuratMasukResponseType,
 } from "../models/suratMasuk-model";
 import { getEndOfToday, getStartOfToday } from "../utils/utils";
@@ -77,5 +78,65 @@ export class SuratMasukService {
         dokumen: response.dokumen as string[],
       })
     );
+  }
+
+  // read by id
+  static async readById(id: number): Promise<SuratMasukResponseType | null> {
+    // call model
+    const response = await prisma.suratMasuk.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    // cek
+    if (!response) return null;
+
+    return toSuratMasukResponseType({
+      ...response,
+      dokumen: response.dokumen as string[],
+    });
+  }
+
+  // update
+  static async updateById({
+    id,
+    req,
+  }: {
+    id: number;
+    req: SuratMasukUpdateRequestType;
+  }): Promise<SuratMasukResponseType | null> {
+    // call model
+    const response = await prisma.suratMasuk.update({
+      where: {
+        id,
+      },
+      data: {
+        nomorSurat: req.nomorSurat,
+        pengirim: req.pengirim,
+        perihal: req.perihal,
+        tanggalMasuk: req.tanggalMasuk,
+        dokumen: req.dokumen,
+      },
+    });
+
+    return toSuratMasukResponseType({
+      ...response,
+      dokumen: response.dokumen as string[],
+    });
+  }
+
+  // delete data
+  static async deleteById(id: number): Promise<SuratMasukResponseType | null> {
+    // call model
+    const response = await prisma.suratMasuk.delete({ where: { id } });
+
+    // cek response
+    if (!response) return null;
+
+    return toSuratMasukResponseType({
+      ...response,
+      dokumen: response.dokumen as string[],
+    });
   }
 }

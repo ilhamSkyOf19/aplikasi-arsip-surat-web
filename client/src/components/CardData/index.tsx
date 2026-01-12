@@ -1,9 +1,11 @@
 import { type FC } from "react";
 import { formatDateID, sliceText } from "../../utils/utils";
 import { Pencil, Trash } from "lucide-react";
-import handleDelete from "../../utils/sweetalert/delete";
+import { useDeleteSuratMasuk } from "../../hooks/useDelete";
+import { useNavigate } from "react-router-dom";
 
 type Props = {
+  id: number;
   nomorSurat: string;
   tanggalMasuk: Date;
   perihal: string;
@@ -21,7 +23,14 @@ const CardData: FC<Props> = ({
   pengirim,
   index,
   handleOpenModal,
+  id,
 }) => {
+  // use delete
+  const { deleteWithRefresh } = useDeleteSuratMasuk();
+
+  // navigate
+  const navigate = useNavigate();
+
   return (
     <div
       className="w-full flex flex-row justify-start items-center py-4 px-5 bg-white rounded-lg shadow-[0_6px_10px_0_rgba(0,0,0,0.05)] hover:bg-primary-black/10 transition-all duration-200 ease-in-out cursor-pointer relative"
@@ -58,20 +67,28 @@ const CardData: FC<Props> = ({
       <div className="basis-[5%] flex flex-row justify-start items-center gap-1">
         {/* update */}
         <button
+          onClick={(e) => {
+            navigate(`/surat-masuk/update/${id}`, {
+              state: {
+                from: "surat-masuk",
+              },
+            }),
+              e.stopPropagation();
+          }}
           type="button"
           onKeyDown={(e) => e.stopPropagation()}
-          className="w-6 h-6 flex flex-row justify-center items-center bg-primary-blue rounded-sm"
+          className="w-6.5 h-6.5 flex flex-row justify-center items-center bg-primary-blue rounded-sm"
         >
           <Pencil size={14} className="text-primary-white" />
         </button>
         {/* delete */}
         <button
           onClick={(e) => {
-            handleDelete(1), e.stopPropagation();
+            deleteWithRefresh(id), e.stopPropagation();
           }}
           onKeyDown={(e) => e.stopPropagation()}
           type="button"
-          className="w-6 h-6 flex flex-row justify-center items-center bg-primary-red rounded-sm"
+          className="w-6.5 h-6.5 flex flex-row justify-center items-center bg-primary-red rounded-sm"
         >
           <Trash size={14} className="text-primary-white" />
         </button>

@@ -24,7 +24,7 @@ const ModalContainer: FC<Props> = ({
       style={{
         overlay: {
           backgroundColor: "rgba(0,0,0,0.7)",
-          zIndex: 9999, // pastikan lebih tinggi dari elemen lain
+          zIndex: 9998, // pastikan lebih tinggi dari elemen lain
           display: "flex",
           justifyContent: "center", // horizontal center
           alignItems: "center", // vertical center
@@ -32,7 +32,7 @@ const ModalContainer: FC<Props> = ({
         content: {
           position: "relative",
           inset: "unset",
-          width: fullWidth ? "auto" : "35%",
+          width: fullWidth ? "auto" : "32%",
           maxHeight: "90%",
           height: "auto",
           borderRadius: "20px",

@@ -27,6 +27,10 @@ const route = createBrowserRouter([
         element: <InputSuratMasukPage />,
       },
       {
+        path: "/surat-masuk/update/:id",
+        element: <InputSuratMasukPage />,
+      },
+      {
         path: "/surat-keluar",
         element: <HomePage />,
       },

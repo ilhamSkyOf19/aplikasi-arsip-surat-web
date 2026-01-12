@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FieldValues, UseControllerReturn } from "react-hook-form";
 import ErrorMessage from "../ErrorMessage";
 import clsx from "clsx";
@@ -9,15 +9,24 @@ type Props<T extends FieldValues = any> = {
   label: string;
   required: boolean;
   controller: UseControllerReturn<T>;
+  oldValue?: Date;
 };
 
 function BoxInputDate<TFieldValues extends FieldValues = any>({
   controller,
   label,
   required,
+  oldValue,
 }: Props<TFieldValues>) {
   // state value
   const [isValue, setIsValue] = useState<string>("");
+
+  // set value if old values is existing
+  useEffect(() => {
+    if (oldValue) {
+      setIsValue(formatDateID(new Date(oldValue)));
+    }
+  }, [oldValue]);
 
   // field
   const { field, fieldState } = controller;
@@ -48,7 +57,7 @@ function BoxInputDate<TFieldValues extends FieldValues = any>({
           onChange={(e) => {
             const value = e.target.value;
             if (!value) return;
-            field.onChange(new Date().toISOString());
+            field.onChange(new Date(value).toISOString());
             setIsValue(formatDateID(new Date(value)));
           }}
           max={getTodayLocal()}

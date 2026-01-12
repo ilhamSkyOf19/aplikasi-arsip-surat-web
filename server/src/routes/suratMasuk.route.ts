@@ -21,5 +21,18 @@ suratMasukRoute.post(
 // read
 suratMasukRoute.get("/read-all", SuratMasukController.readAll);
 
+// read detail
+suratMasukRoute.get("/read-detail/:id", SuratMasukController.readById);
+
+// delete
+suratMasukRoute.patch(
+  "/update/:id",
+  upload.array("dokumen"),
+  SuratMasukController.updateById
+);
+
+// delete
+suratMasukRoute.delete("/delete/:id", SuratMasukController.deleteById);
+
 // export
 export default suratMasukRoute;

@@ -44,6 +44,8 @@ const SuratMasukPage: FC = () => {
   const { data: dataSuratMasuk, isLoading } = useQuery({
     queryKey: ["suratMasuk", isFilter],
     queryFn: () => SuratMasukService.readAll(isFilter),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   // handle open modal
@@ -94,7 +96,9 @@ const SuratMasukPage: FC = () => {
           <h3 className="basis-[20%] text-base font-semibold">Perihal</h3>
           <h3 className="basis-[20%] text-base font-semibold">Tujuan</h3>
           <h3 className="basis-[10%] text-base font-semibold">Status</h3>
-          <h3 className="basis-[5%] text-base font-semibold">Action</h3>
+          <h3 className="basis-[5%] text-base text-center font-semibold">
+            Action
+          </h3>
         </div>
 
         {/* card data */}
@@ -109,8 +113,9 @@ const SuratMasukPage: FC = () => {
           ) : dataSuratMasuk?.data && dataSuratMasuk?.data.length > 0 ? (
             dataSuratMasuk.data.map((item, index) => (
               <CardData
-                handleOpenModal={() => handleOpenModal(item.id)}
                 key={item.id}
+                id={item.id}
+                handleOpenModal={() => handleOpenModal(item.id)}
                 index={index}
                 nomorSurat={item.nomorSurat}
                 perihal={item.perihal}

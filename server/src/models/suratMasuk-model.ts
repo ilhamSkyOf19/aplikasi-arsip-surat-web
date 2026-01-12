@@ -18,6 +18,9 @@ export type SuratMasukCreateRequestType = Pick<
   tanggalMasuk: string;
 };
 
+// update
+export type SuratMasukUpdateRequestType = Partial<SuratMasukCreateRequestType>;
+
 // response
 export type SuratMasukResponseType = SuratMasukType;
 

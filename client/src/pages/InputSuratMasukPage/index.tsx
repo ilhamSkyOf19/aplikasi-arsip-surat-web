@@ -1,18 +1,30 @@
-import { type FC } from "react";
+import { useEffect, type FC } from "react";
 import HeaderPage from "../../components/HeaderPage";
 import BoxInputText from "../../components/BoxInputText";
 import { useController, useForm } from "react-hook-form";
-import type { SuratMasukCreateRequestType } from "../../models/suratMasuk-model";
+import type {
+  SuratMasukCreateRequestType,
+  SuratMasukUpdateRequestType,
+} from "../../models/suratMasuk-model";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SuratMasukValidation } from "../../validations/suratMasuk-validation";
 import BoxInputDate from "../../components/BoxInputDate";
 import BoxInputFile from "../../components/BoxInputFile";
 import ButtonSubmit from "../../components/ButtonSubmit";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { SuratMasukService } from "../../services/suratMasuk.service";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 const InputSuratMasukPage: FC = () => {
+  // get id from params
+  const idParam = useParams().id;
+  const id = idParam ? Number(idParam) : undefined;
+
+  const { data: dataSuratMasuk } = useQuery({
+    queryKey: ["suratMasukUpdate", id],
+    queryFn: () => SuratMasukService.readDetail(+id!),
+  });
+
   // navigate
   const navigate = useNavigate();
   // use form
@@ -23,12 +35,26 @@ const InputSuratMasukPage: FC = () => {
     control,
     clearErrors,
     reset,
-  } = useForm<SuratMasukCreateRequestType>({
+  } = useForm<SuratMasukCreateRequestType | SuratMasukUpdateRequestType>({
     defaultValues: {
       dokumen: [],
     },
-    resolver: zodResolver(SuratMasukValidation.CREATE),
+    resolver: zodResolver(
+      id ? SuratMasukValidation.UPDATE : SuratMasukValidation.CREATE
+    ),
   });
+
+  // set value if id hotel is existing
+  useEffect(() => {
+    if (id && dataSuratMasuk?.data) {
+      reset({
+        nomorSurat: dataSuratMasuk.data?.nomorSurat,
+        pengirim: dataSuratMasuk.data?.pengirim,
+        perihal: dataSuratMasuk.data?.perihal,
+        tanggalMasuk: dataSuratMasuk.data?.tanggalMasuk.toString(),
+      });
+    }
+  }, [id, dataSuratMasuk?.data]);
 
   //   use control for tanggal masuk
   const tanggalMasukController = useController({
@@ -44,8 +70,14 @@ const InputSuratMasukPage: FC = () => {
 
   //   use mutation
   const { mutateAsync, isPending } = useMutation({
-    mutationFn: (data: FormData) => SuratMasukService.create(data),
-    onSuccess: (data) => {
+    mutationFn: (data: FormData) => {
+      if (id && dataSuratMasuk?.data) {
+        return SuratMasukService.update({ id: +id, data });
+      } else {
+        return SuratMasukService.create(data);
+      }
+    },
+    onSuccess: () => {
       // navigate
       navigate("/surat-masuk");
 
@@ -58,13 +90,17 @@ const InputSuratMasukPage: FC = () => {
   });
 
   // handle submit
-  const onSubmit = async (data: SuratMasukCreateRequestType) => {
+  const onSubmit = async (
+    data: SuratMasukCreateRequestType | SuratMasukUpdateRequestType
+  ) => {
     try {
       // form data
       const formData = new FormData();
 
       // data files
-      data.dokumen.forEach((file) => formData.append("dokumen", file));
+      if (data.dokumen) {
+        data.dokumen.forEach((file) => formData.append("dokumen", file));
+      }
 
       formData.append("nomorSurat", data.nomorSurat || "");
       formData.append("pengirim", data.pengirim || "");
@@ -88,10 +124,10 @@ const InputSuratMasukPage: FC = () => {
       {/* from input */}
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="w-[80%] grid grid-cols-2 grid-rows-6 mt-12"
+        className="w-[80%] grid grid-cols-2 mt-12"
       >
         {/* input nomor surat */}
-        <div className="col-span-1 w-[90%] h-26">
+        <div className="col-span-1 w-[90%]">
           <BoxInputText
             register={register("nomorSurat")}
             label="Nomor Surat"
@@ -102,16 +138,19 @@ const InputSuratMasukPage: FC = () => {
           />
         </div>
         {/* input tanggal masuk */}
-        <div className="col-span-1 w-[90%] h-26">
-          <BoxInputDate<SuratMasukCreateRequestType>
+        <div className="col-span-1 w-[90%]">
+          <BoxInputDate<
+            SuratMasukCreateRequestType | SuratMasukUpdateRequestType
+          >
             controller={tanggalMasukController}
             label="tanggal masuk"
             required={true}
+            oldValue={dataSuratMasuk?.data?.tanggalMasuk}
           />
         </div>
 
         {/* input perihal */}
-        <div className="col-span-1 w-[90%] h-26">
+        <div className="col-span-1 w-[90%]">
           <BoxInputText
             register={register("perihal")}
             label="Perihal"
@@ -123,7 +162,7 @@ const InputSuratMasukPage: FC = () => {
         </div>
 
         {/* input pengirim */}
-        <div className="col-span-1 w-[90%] h-26">
+        <div className="col-span-1 w-[90%]">
           <BoxInputText
             register={register("pengirim")}
             label="Pengirim"
@@ -135,8 +174,10 @@ const InputSuratMasukPage: FC = () => {
         </div>
 
         {/* input file */}
-        <div className="col-span-2 w-[90%] h-26">
-          <BoxInputFile<SuratMasukCreateRequestType>
+        <div className="col-span-2 w-[90%]">
+          <BoxInputFile<
+            SuratMasukCreateRequestType | SuratMasukUpdateRequestType
+          >
             label="Dokumen"
             controller={dokumenController}
             required={true}
@@ -145,7 +186,7 @@ const InputSuratMasukPage: FC = () => {
         </div>
 
         {/* button submit */}
-        <div className="col-span-1 mt-12">
+        <div className="col-span-1 mt-6">
           <ButtonSubmit label="SUBMIT" loading={isPending} />
         </div>
       </form>

@@ -1,6 +1,11 @@
 import Swal from "sweetalert2";
+import { SuratMasukService } from "../../services/suratMasuk.service";
+import type { ResponseType } from "../../types/responseType";
+import type { SuratMasukResponseType } from "../../models/suratMasuk-model";
 
-const handleDelete = async (id: number) => {
+const handleDelete = async (
+  id: number
+): Promise<ResponseType<SuratMasukResponseType | null> | null> => {
   const result = await Swal.fire({
     title: "Yakin ingin menghapus?",
     text: "Data yang dihapus tidak bisa dikembalikan!",
@@ -10,12 +15,18 @@ const handleDelete = async (id: number) => {
     cancelButtonText: "Batal",
     confirmButtonColor: "#d33",
     width: 400,
+    customClass: {
+      container: "swal-z",
+    },
   });
 
   // Jika user klik Batal
-  if (!result.isConfirmed) return;
+  if (!result.isConfirmed) return null;
 
   try {
+    // call service
+    const response = await SuratMasukService.deleteById(id);
+
     Swal.fire({
       icon: "success",
       title: "Berhasil",
@@ -25,13 +36,16 @@ const handleDelete = async (id: number) => {
       showConfirmButton: false,
     });
 
-    console.log("hapus id", id);
+    // return
+    return response;
   } catch (error) {
     Swal.fire({
       icon: "error",
       title: "Gagal",
       text: "Data gagal dihapus",
     });
+
+    return null;
   }
 };
 
