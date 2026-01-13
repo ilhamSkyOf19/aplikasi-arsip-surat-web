@@ -23,6 +23,11 @@ export const sliceText = (text: string, slice: number): string => {
   }
 };
 
+// get month
+export const getMonthNow: string = new Date().toLocaleString("id-ID", {
+  month: "long",
+});
+
 // add Days
 export const addDays = (date: Date, day: number): Date => {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + day);

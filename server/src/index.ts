@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser";
 import userRoute from "./routes/user.route";
 import suratMasukRoute from "./routes/suratMasuk.route";
 import suratKeluarRoute from "./routes/suratKeluar.route";
+import informationRoute from "./routes/informationRoute.route";
 
 // initialize express
 const app = express();
@@ -41,6 +42,9 @@ app.use("/api/surat-masuk", suratMasukRoute);
 
 // surat keluar
 app.use("/api/surat-keluar", suratKeluarRoute);
+
+// information
+app.use("/api/information", informationRoute);
 
 // next handler error
 app.use(errorHandler);

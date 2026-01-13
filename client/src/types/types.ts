@@ -5,3 +5,14 @@ export type FilterData = {
   search?: string;
   page: string;
 };
+
+// total surat req
+export type suratCountRequestType = {
+  month?: number;
+  year?: number;
+};
+
+export type totalSuratResponse = {
+  totalSuratMasuk: number;
+  totalSuratKeluar: number;
+};

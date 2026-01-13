@@ -7,7 +7,6 @@ type Props = {
   tanggal?: boolean;
 };
 const HeaderPage: FC<Props> = ({ title, subTitle }) => {
-  console.log("render");
   return (
     <div className="w-full flex flex-row justify-between items-center">
       {/* title */}

@@ -12,6 +12,7 @@ import { SuratMasukService } from "../services/suratMasuk.service";
 import { FileService } from "../services/file.service";
 import { stat } from "node:fs";
 import { FilterData } from "../types/types";
+import archiver from "archiver";
 
 export class SuratMasukController {
   // create
@@ -20,6 +21,8 @@ export class SuratMasukController {
     res: Response<ResponseType<SuratMasukResponseType | null>>,
     next: NextFunction
   ) {
+    let encryptedFiles: { filename: string; path: string }[] = [];
+
     try {
       // validation
       const { data: body } = validation<
@@ -29,7 +32,6 @@ export class SuratMasukController {
       // get files
       const files = req.files as Express.Multer.File[];
 
-      // cek files
       if (!files || files.length === 0) {
         return res.status(400).json({
           status: "failed",
@@ -38,20 +40,21 @@ export class SuratMasukController {
         });
       }
 
-      // call service
+      // 🔐 encrypt + hapus PDF polos
+      encryptedFiles = FileService.encryptUploadedFiles(files, "surat-masuk");
+
+      // save ke database
       const response = await SuratMasukService.create({
         ...body,
-        dokumen: files.map((file) => file.filename),
+        dokumen: encryptedFiles.map((file) => file.filename),
       });
 
-      //   cek response
       if (!response) {
-        // delete uploaded file if exists
-        if (req.files) {
-          await FileService.deleteFileFromRequest(
-            files.map((file) => file.path)
-          );
-        }
+        // rollback file .enc
+        await FileService.deleteFileFromRequest(
+          encryptedFiles.map((file) => file.path)
+        );
+
         return res.status(400).json({
           status: "failed",
           message: "gagal membuat surat masuk",
@@ -59,22 +62,22 @@ export class SuratMasukController {
         });
       }
 
-      // return response
       return res.status(201).json({
         status: "success",
         message: "surat masuk created successfully",
         data: response,
       });
     } catch (error) {
-      // delete file if exists
-      if (req.files) {
+      // 🔁 cleanup otomatis
+      if (encryptedFiles.length > 0) {
+        await FileService.deleteFileFromRequest(
+          encryptedFiles.map((file) => file.path)
+        );
+      } else if (req.files) {
         const files = req.files as Express.Multer.File[];
-        // delete file
         await FileService.deleteFileFromRequest(files.map((file) => file.path));
       }
 
-      // call next with error
-      console.log(error);
       next(error);
     }
   }
@@ -168,30 +171,32 @@ export class SuratMasukController {
     }
   }
 
-  // update by id
+  // update
   static async updateById(
     req: Request<{ id: string }, {}, SuratMasukUpdateRequestType>,
     res: Response<ResponseType<SuratMasukResponseType | null>>,
     next: NextFunction
   ) {
+    // inisialisasi encryptedFiles
+    let encryptedFiles: { filename: string; path: string }[] = [];
+
     try {
-      // get id from params
-      const id = req.params.id ?? "";
+      // get id
+      const id = Number(req.params.id);
 
-      // initial files
-      const files = req.files as Express.Multer.File[];
+      // get files
+      const files = req.files as Express.Multer.File[] | undefined;
 
-      // get surat masuk
-      const findSuratMasuk = await SuratMasukService.readById(+id);
+      // get existing data
+      const findSuratMasuk = await SuratMasukService.readById(id);
 
-      // cek find surat masuk
       if (!findSuratMasuk) {
-        // delete uploaded file if exists
-        if (req.files) {
+        if (files && files.length > 0) {
           await FileService.deleteFileFromRequest(
             files.map((file) => file.path)
           );
         }
+
         return res.status(400).json({
           status: "failed",
           message: "data surat masuk tidak ditemukan",
@@ -199,30 +204,36 @@ export class SuratMasukController {
         });
       }
 
-      //  // validation
+      // validation
       const { data: body } = validation<
         Omit<SuratMasukUpdateRequestType, "dokumen">
       >(SuratMasukValidation.UPDATE, req.body);
 
-      // call service
+      //  jika ada file baru → encrypt
+      if (files && files.length > 0) {
+        encryptedFiles = FileService.encryptUploadedFiles(files, "surat-masuk");
+      }
+
+      // update database
       const response = await SuratMasukService.updateById({
-        id: +id,
+        id,
         req: {
           ...body,
           dokumen:
-            Array.isArray(files) && files.length > 0
-              ? files.map((file) => file.filename)
+            encryptedFiles.length > 0
+              ? encryptedFiles.map((f) => f.filename)
               : undefined,
         },
       });
 
       if (!response) {
-        // delete uploaded file if exists
-        if (req.files) {
+        // rollback file .enc
+        if (encryptedFiles.length > 0) {
           await FileService.deleteFileFromRequest(
-            files.map((file) => file.path)
+            encryptedFiles.map((f) => f.path)
           );
         }
+
         return res.status(400).json({
           status: "failed",
           message: "gagal update surat masuk",
@@ -230,26 +241,28 @@ export class SuratMasukController {
         });
       }
 
-      if (files.length > 0) {
-        // delete old file
+      //  hapus file lama JIKA upload file baru
+      if (encryptedFiles.length > 0) {
         await FileService.deleteFileFromPath(
           "surat-masuk",
           findSuratMasuk.dokumen
         );
       }
 
-      // return
       return res.status(200).json({
         status: "success",
         message: "berhasil update surat masuk",
         data: response,
       });
     } catch (error) {
-      // delete file if exists
-      if (req.files) {
+      // cleanup
+      if (encryptedFiles.length > 0) {
+        await FileService.deleteFileFromRequest(
+          encryptedFiles.map((f) => f.path)
+        );
+      } else if (req.files) {
         const files = req.files as Express.Multer.File[];
-        // delete file
-        await FileService.deleteFileFromRequest(files.map((file) => file.path));
+        await FileService.deleteFileFromRequest(files.map((f) => f.path));
       }
 
       next(error);
@@ -284,6 +297,42 @@ export class SuratMasukController {
       });
     } catch (error) {
       console.log(error);
+      next(error);
+    }
+  }
+
+  // download
+  static async downloadMultiple(
+    req: Request<{}, {}, { dokumens: string[] }>,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const { dokumens } = req.body;
+
+      if (!dokumens || dokumens.length === 0) {
+        return res.status(400).json({ message: "No files selected" });
+      }
+
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="surat-masuk.zip"`
+      );
+
+      const archive = archiver("zip", { zlib: { level: 9 } });
+      archive.pipe(res);
+
+      for (const filename of dokumens) {
+        const { buffer, originalName } = FileService.downloadDecryptedFile(
+          "surat-masuk",
+          filename
+        );
+        archive.append(buffer, { name: originalName });
+      }
+
+      await archive.finalize();
+    } catch (error) {
       next(error);
     }
   }

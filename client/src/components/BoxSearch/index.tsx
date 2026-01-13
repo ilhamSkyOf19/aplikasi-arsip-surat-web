@@ -3,6 +3,7 @@ import { Calendar, ChevronDown, Search } from "lucide-react";
 import { useEffect, useRef, useState, type FC, type RefObject } from "react";
 import { formatDateNumber, getTodayLocal } from "../../utils/utils";
 import { useSearchParams } from "react-router-dom";
+import { useClickOutside } from "../../hooks/useClickOutSide";
 
 // time
 
@@ -59,24 +60,11 @@ const BoxSearch: FC<Props> = ({ handleFilter, handleSearch }) => {
     setIsModalFilterDate(false);
   };
 
-  // handle any date out side
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        refFilterAnyDate.current &&
-        !refFilterAnyDate.current.contains(event.target as Node) &&
-        refButtonAnyDate.current &&
-        !refButtonAnyDate.current.contains(event.target as Node)
-      ) {
-        setIsModalFilterDate(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
+  // use click outside
+  useClickOutside({
+    refs: [refFilterAnyDate, refButtonAnyDate],
+    onOutsideClick: () => setIsModalFilterDate(false),
+  });
 
   // handle search after 1/2 seconds
   useEffect(() => {

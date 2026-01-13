@@ -9,6 +9,9 @@ import {
 import ButtonUpdateText from "../ButtonUpdateText";
 import ButtonDeleteText from "../ButtonDeleteText";
 import type { SuratKeluarResponseType } from "../../models/suratKeluar-model";
+import { useMutation } from "@tanstack/react-query";
+import { SuratKeluarService } from "../../services/suratKeluar.service";
+import { SuratMasukService } from "../../services/suratMasuk.service";
 
 type Props = {
   type: "suratKeluar" | "suratMasuk";
@@ -44,6 +47,32 @@ const ModalDetailSurat: FC<Props> = ({
 
     // close
     return handleClose();
+  };
+
+  // use mutation
+  const { mutateAsync } = useMutation({
+    mutationFn: (data: string[]) => {
+      if (type === "suratKeluar") {
+        return SuratKeluarService.downloadFile(data);
+      } else {
+        return SuratMasukService.downloadFile(data);
+      }
+    },
+    onSuccess: () => {
+      console.log("success");
+    },
+    onError: () => {
+      console.log("error");
+    },
+  });
+
+  // handle download
+  const handleDownload = async (data: string[]) => {
+    try {
+      await mutateAsync(data);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (
@@ -95,6 +124,18 @@ const ModalDetailSurat: FC<Props> = ({
             }/update/${data.id}`}
             from={`/surat-${type === "suratMasuk" ? "masuk" : "keluar"}`}
           />
+
+          {/* download */}
+          <button
+            onClick={() => handleDownload(data.dokumen)}
+            type="button"
+            className="py-2 px-8 bg-gray-500/80 rounded-sm hover:bg-gray-500 transition-all duration-200 ease-in-out border border-gray-500"
+          >
+            <span className="uppercase text-sm text-white font-semibold">
+              Download
+            </span>
+          </button>
+
           {/* button delete */}
           <ButtonDeleteText handleDelete={() => handleDelete(data.id)} />
         </div>

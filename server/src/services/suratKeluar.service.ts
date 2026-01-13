@@ -138,6 +138,42 @@ export class SuratKeluarService {
     });
   }
 
+  // read total data
+  static async totaData(req: {
+    month?: number;
+    year?: number;
+  }): Promise<number> {
+    // get now
+    const now = new Date();
+
+    // get year
+    const year =
+      typeof req.year === "number" && !isNaN(req.year)
+        ? req.year
+        : now.getFullYear();
+
+    // get month
+    const month =
+      typeof req.month === "number" && !isNaN(req.month)
+        ? req.month
+        : now.getMonth() + 1; // karena JS month 0-based
+
+    const startDate = new Date(year, month - 1, 1, 0, 0, 0, 0);
+    const endDate = new Date(year, month, 1, 0, 0, 0, 0);
+
+    // call model
+    const response = await prisma.suratKeluar.count({
+      where: {
+        tanggalKeluar: {
+          gte: startDate,
+          lte: endDate,
+        },
+      },
+    });
+
+    return response;
+  }
+
   // delete data
   static async deleteById(id: number): Promise<SuratKeluarResponseType | null> {
     // call model

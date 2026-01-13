@@ -8,6 +8,9 @@ const suratKeluarRoute: Router = Router();
 // upload
 const upload = FileService.upload("surat-keluar", "dokumen");
 
+// download
+suratKeluarRoute.post("/download", SuratKeluarController.downloadMultiple);
+
 // auth
 suratKeluarRoute.use(authMiddleware);
 

@@ -3,6 +3,8 @@ import { existsSync, mkdirSync } from "fs";
 import { access, unlink } from "fs/promises";
 import multer, { FileFilterCallback, Multer } from "multer";
 import path from "path";
+import fs from "fs";
+import { EncryptService } from "./encrypt.service";
 
 export class FileService {
   // upload
@@ -150,5 +152,58 @@ export class FileService {
       // cek console
       console.log(error);
     }
+  }
+
+  // enkripsi
+  static encryptUploadedFiles(
+    files: Express.Multer.File[],
+    folder: "surat-masuk" | "surat-keluar"
+  ) {
+    const encryptedDir = path.join(__dirname, `../../public/uploads/${folder}`);
+
+    if (!fs.existsSync(encryptedDir)) {
+      fs.mkdirSync(encryptedDir, { recursive: true });
+    }
+
+    return files.map((file) => {
+      const encryptedPath = EncryptService.encryptFile(file.path, encryptedDir);
+
+      // hapus tmp file
+      fs.unlinkSync(file.path);
+
+      return {
+        filename: path.basename(encryptedPath),
+        path: encryptedPath,
+      };
+    });
+  }
+
+  // download
+  static downloadDecryptedFile(
+    folder: "surat-masuk" | "surat-keluar",
+    filename: string
+  ): { buffer: Buffer; originalName: string } {
+    // pastikan .enc
+    const encryptedFilename = filename.endsWith(".enc")
+      ? filename
+      : `${filename}.enc`;
+
+    const filePath = path.join(
+      __dirname,
+      `../../public/uploads/${folder}`,
+      encryptedFilename
+    );
+
+    if (!fs.existsSync(filePath)) {
+      throw new Error("File tidak ditemukan");
+    }
+
+    const encryptedBuffer = fs.readFileSync(filePath);
+    const decryptedBuffer = EncryptService.decryptFileBuffer(encryptedBuffer);
+
+    return {
+      buffer: decryptedBuffer,
+      originalName: encryptedFilename.replace(".enc", ""),
+    };
   }
 }

@@ -13,13 +13,13 @@ const DashboardLayout: FC = () => {
   };
 
   return (
-    <div className="w-screen h-screen relative">
+    <div className="w-screen h-screen relative ">
       {/* side bar */}
       <SideBar handleSideBarSmall={handelSideBarSmall} />
 
       <div
         className={clsx(
-          "w-full h-full flex flex-col justify-start items-start transition-all duration-300 ease-in-out pt-6 pr-6 relative",
+          "w-full h-full flex flex-col justify-start items-start transition-all duration-300 ease-in-out pt-6 pr-6 relative overflow-y-scroll scrollbar-hidden",
           isSideBarSmal ? "pl-26" : "pl-76"
         )}
       >
@@ -28,7 +28,7 @@ const DashboardLayout: FC = () => {
         {/* copyright */}
         <footer
           className={clsx(
-            "fixed w-full h-8 border-t border-primary-black/15 bottom-0 transition-all duration-300 ease-in-out px-3 flex flex-row justify-start items-center",
+            "fixed w-full h-8 border-t bg-primary-white border-primary-black/15 bottom-0 transition-all duration-300 ease-in-out px-3 flex flex-row justify-start items-center",
             isSideBarSmal ? "left-20" : "left-70"
           )}
         >

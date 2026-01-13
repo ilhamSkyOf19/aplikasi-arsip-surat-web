@@ -4,6 +4,8 @@ import { validation } from "../validations/validation";
 import { FileService } from "../services/file.service";
 import { FilterData } from "../types/types";
 import { SuratKeluarService } from "../services/suratKeluar.service";
+import archiver from "archiver";
+
 import {
   SuratKeluarCreateRequestType,
   SuratKeluarResponseType,
@@ -19,6 +21,8 @@ export class SuratKeluarController {
     res: Response<ResponseType<SuratKeluarResponseType | null>>,
     next: NextFunction
   ) {
+    let encryptedFiles: { filename: string; path: string }[] = [];
+
     try {
       // validation
       const { data: body } = validation<
@@ -28,7 +32,6 @@ export class SuratKeluarController {
       // get files
       const files = req.files as Express.Multer.File[];
 
-      // cek files
       if (!files || files.length === 0) {
         return res.status(400).json({
           status: "failed",
@@ -37,43 +40,44 @@ export class SuratKeluarController {
         });
       }
 
-      // call service
+      // encrypt
+      encryptedFiles = FileService.encryptUploadedFiles(files, "surat-keluar");
+
+      // save ke database
       const response = await SuratKeluarService.create({
         ...body,
-        dokumen: files.map((file) => file.filename),
+        dokumen: encryptedFiles.map((file) => file.filename),
       });
 
-      //   cek response
       if (!response) {
-        // delete uploaded file if exists
-        if (req.files) {
-          await FileService.deleteFileFromRequest(
-            files.map((file) => file.path)
-          );
-        }
+        // rollback file .enc
+        await FileService.deleteFileFromRequest(
+          encryptedFiles.map((file) => file.path)
+        );
+
         return res.status(400).json({
           status: "failed",
-          message: "gagal membuat surat masuk",
+          message: "gagal membuat surat keluar",
           data: null,
         });
       }
 
-      // return response
       return res.status(201).json({
         status: "success",
-        message: "surat masuk created successfully",
+        message: "surat keluar created successfully",
         data: response,
       });
     } catch (error) {
-      // delete file if exists
-      if (req.files) {
+      //  cleanup
+      if (encryptedFiles.length > 0) {
+        await FileService.deleteFileFromRequest(
+          encryptedFiles.map((file) => file.path)
+        );
+      } else if (req.files) {
         const files = req.files as Express.Multer.File[];
-        // delete file
         await FileService.deleteFileFromRequest(files.map((file) => file.path));
       }
 
-      // call next with error
-      console.log(error);
       next(error);
     }
   }
@@ -173,55 +177,66 @@ export class SuratKeluarController {
     res: Response<ResponseType<SuratKeluarResponseType | null>>,
     next: NextFunction
   ) {
+    // inialisasi encryptedFiles
+    let encryptedFiles: { filename: string; path: string }[] = [];
+
     try {
-      // get id from params
-      const id = req.params.id ?? "";
+      // get id
+      const id = Number(req.params.id);
 
-      // initial files
-      const files = req.files as Express.Multer.File[];
+      // get files (optional)
+      const files = req.files as Express.Multer.File[] | undefined;
 
-      // get surat masuk
-      const findSuratKeluar = await SuratKeluarService.readById(+id);
+      // get existing data
+      const findSuratKeluar = await SuratKeluarService.readById(id);
 
-      // cek find surat masuk
       if (!findSuratKeluar) {
-        // delete uploaded file if exists
-        if (req.files) {
+        if (files && files.length > 0) {
           await FileService.deleteFileFromRequest(
             files.map((file) => file.path)
           );
         }
+
         return res.status(400).json({
           status: "failed",
-          message: "data surat masuk tidak ditemukan",
+          message: "data surat keluar tidak ditemukan",
           data: null,
         });
       }
 
-      //  // validation
+      // validation
       const { data: body } = validation<
         Omit<SuratKeluarUpdateRequestType, "dokumen">
       >(SuratKeluarValidation.UPDATE, req.body);
 
-      // call service
+      // encrypt jika ada file baru
+      if (files && files.length > 0) {
+        encryptedFiles = FileService.encryptUploadedFiles(
+          files,
+          "surat-keluar"
+        );
+      }
+
+      // update database
       const response = await SuratKeluarService.updateById({
-        id: +id,
+        id,
         req: {
           ...body,
           dokumen:
-            Array.isArray(files) && files.length > 0
-              ? files.map((file) => file.filename)
+            encryptedFiles.length > 0
+              ? encryptedFiles.map((file) => file.filename)
               : undefined,
         },
       });
 
       if (!response) {
-        // delete uploaded file if exists
-        if (req.files) {
+        // rollback file .enc
+        if (encryptedFiles.length > 0) {
           await FileService.deleteFileFromRequest(
-            files.map((file) => file.path)
+            encryptedFiles.map((file) => file.path)
           );
         }
+
         return res.status(400).json({
           status: "failed",
           message: "gagal update surat keluar",
@@ -229,25 +244,27 @@ export class SuratKeluarController {
         });
       }
 
-      if (files.length > 0) {
-        // delete old file
+      // hapus file lama jika upload file baru
+      if (encryptedFiles.length > 0) {
         await FileService.deleteFileFromPath(
           "surat-keluar",
           findSuratKeluar.dokumen
         );
       }
 
-      // return
       return res.status(200).json({
         status: "success",
         message: "berhasil update surat keluar",
         data: response,
       });
     } catch (error) {
-      // delete file if exists
-      if (req.files) {
+      // cleanup aman
+      if (encryptedFiles.length > 0) {
+        await FileService.deleteFileFromRequest(
+          encryptedFiles.map((file) => file.path)
+        );
+      } else if (req.files) {
         const files = req.files as Express.Multer.File[];
-        // delete file
         await FileService.deleteFileFromRequest(files.map((file) => file.path));
       }
 
@@ -283,6 +300,42 @@ export class SuratKeluarController {
       });
     } catch (error) {
       console.log(error);
+      next(error);
+    }
+  }
+
+  // download
+  static async downloadMultiple(
+    req: Request<{}, {}, { dokumens: string[] }>,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const { dokumens } = req.body;
+
+      if (!dokumens || dokumens.length === 0) {
+        return res.status(400).json({ message: "No files selected" });
+      }
+
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="surat-keluar.zip"`
+      );
+
+      const archive = archiver("zip", { zlib: { level: 9 } });
+      archive.pipe(res);
+
+      for (const filename of dokumens) {
+        const { buffer, originalName } = FileService.downloadDecryptedFile(
+          "surat-keluar",
+          filename
+        );
+        archive.append(buffer, { name: originalName });
+      }
+
+      await archive.finalize();
+    } catch (error) {
       next(error);
     }
   }

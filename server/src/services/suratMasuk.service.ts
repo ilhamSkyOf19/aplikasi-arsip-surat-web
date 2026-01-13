@@ -7,7 +7,11 @@ import {
   SuratMasukWithPaginationResponseType,
   toSuratMasukResponseType,
 } from "../models/suratMasuk-model";
-import { FilterData } from "../types/types";
+import {
+  FilterData,
+  suratCountRequestType,
+  totalSuratResponse,
+} from "../types/types";
 import { getEndOfToday, getStartOfToday } from "../utils/utils";
 
 export class SuratMasukService {
@@ -137,6 +141,42 @@ export class SuratMasukService {
       ...response,
       dokumen: response.dokumen as string[],
     });
+  }
+
+  // read total data
+  static async totaData(req: {
+    month?: number;
+    year?: number;
+  }): Promise<number> {
+    // get now
+    const now = new Date();
+
+    // get year
+    const year =
+      typeof req.year === "number" && !isNaN(req.year)
+        ? req.year
+        : now.getFullYear();
+
+    // get month
+    const month =
+      typeof req.month === "number" && !isNaN(req.month)
+        ? req.month
+        : now.getMonth() + 1;
+
+    const startDate = new Date(year, month - 1, 1, 0, 0, 0, 0);
+    const endDate = new Date(year, month, 1, 0, 0, 0, 0);
+
+    // call model
+    const response = await prisma.suratMasuk.count({
+      where: {
+        tanggalMasuk: {
+          gte: startDate,
+          lte: endDate,
+        },
+      },
+    });
+
+    return response;
   }
 
   // delete data

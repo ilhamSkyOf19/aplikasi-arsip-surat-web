@@ -83,4 +83,22 @@ export class SuratMasukService {
     // return response
     return response;
   }
+
+  // download
+  static async downloadFile(dokumens: string[]) {
+    const response = await api.post(
+      "/surat-masuk/download",
+      { dokumens },
+      { responseType: "blob" }
+    );
+
+    const url = window.URL.createObjectURL(response.data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "surat-masuk.zip");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  }
 }

@@ -125,7 +125,9 @@ const SuratMasukPage: FC = () => {
                 key={item.id}
                 id={item.id}
                 handleOpenModal={() => handleOpenModal(item.id)}
-                index={index}
+                index={
+                  index + (dataSuratMasuk.data?.meta.pageSize ?? 0) * (page - 1)
+                }
                 nomorSurat={item.nomorSurat}
                 perihal={item.perihal}
                 tanggal={item.tanggalMasuk}
