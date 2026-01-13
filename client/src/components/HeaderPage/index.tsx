@@ -1,14 +1,17 @@
 import { type FC } from "react";
+import Tanggal from "../Tanggal";
 
 type Props = {
   title: string;
   subTitle: string;
+  tanggal?: boolean;
 };
 const HeaderPage: FC<Props> = ({ title, subTitle }) => {
+  console.log("render");
   return (
     <div className="w-full flex flex-row justify-between items-center">
       {/* title */}
-      <div className="w-full flex flex-col justify-start items-start">
+      <div className="flex-2 flex flex-col justify-start items-start">
         <h2 className="capitalize text-primary-black text-4xl font-semibold">
           {title}
         </h2>
@@ -18,6 +21,9 @@ const HeaderPage: FC<Props> = ({ title, subTitle }) => {
           {subTitle}
         </span>
       </div>
+
+      {/* tanggal */}
+      <Tanggal />
     </div>
   );
 };

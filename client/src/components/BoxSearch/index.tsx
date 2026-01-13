@@ -2,27 +2,28 @@ import clsx from "clsx";
 import { Calendar, ChevronDown, Search } from "lucide-react";
 import { useEffect, useRef, useState, type FC, type RefObject } from "react";
 import { formatDateNumber, getTodayLocal } from "../../utils/utils";
-import type { FilterData } from "../../types/types";
+import { useSearchParams } from "react-router-dom";
 
 // time
 
 type Props = {
-  handleFilter: (data: Omit<FilterData, "page">) => void;
+  handleFilter: (
+    newValues: Partial<{ page: number; from: string; to: string }>
+  ) => void;
+  handleSearch: (search: string) => void;
 };
 
-const BoxSearch: FC<Props> = ({ handleFilter }) => {
+const BoxSearch: FC<Props> = ({ handleFilter, handleSearch }) => {
+  // get search params
+  const [searchParams] = useSearchParams();
+
+  const from = searchParams.get("from");
+  const to = searchParams.get("to");
+
   // state sarch
   const [isSearch, setIsSearch] = useState<string>("");
   // state modal filter
   const [isModalFilterDate, setIsModalFilterDate] = useState<boolean>(false);
-  // state date
-  const [isDateFilter, setIsDateFilter] = useState<{
-    from?: string;
-    to?: string;
-  }>({
-    from: "",
-    to: "",
-  });
 
   // handle close modal filter
   const handleOpenModalFilterDate = () => {
@@ -38,16 +39,18 @@ const BoxSearch: FC<Props> = ({ handleFilter }) => {
   const refButtonAnyDate = useRef<HTMLButtonElement>(null);
 
   // handle set date from
-  const handleSetDate = (type: "from" | "to", value: string) =>
-    setIsDateFilter((prev) => ({
-      ...prev,
-      [type]: value,
-    }));
+  const handleSetDate = (type: "from" | "to", value: string) => {
+    if (type === "from") {
+      handleFilter({ from: value });
+    } else {
+      handleFilter({ to: value });
+    }
+  };
 
   // handle reset filter
   const handleResetFilter = () => {
     // set is date
-    setIsDateFilter({
+    handleFilter({
       from: getTodayLocal(),
       to: getTodayLocal(),
     });
@@ -75,22 +78,14 @@ const BoxSearch: FC<Props> = ({ handleFilter }) => {
     };
   }, []);
 
-  // handle filter after 1 seconds
+  // handle search after 1/2 seconds
   useEffect(() => {
     const setTime = setTimeout(() => {
-      handleFilter({
-        from:
-          isDateFilter.from &&
-          new Date(isDateFilter.from + "T00:00:00").toISOString(),
-        to:
-          isDateFilter.to &&
-          new Date(isDateFilter.to + "T23:59:59").toISOString(),
-        search: isSearch,
-      });
+      handleSearch(isSearch);
     }, 500);
 
     return () => clearTimeout(setTime);
-  }, [isDateFilter, isSearch]);
+  }, [isSearch]);
 
   return (
     <div className="w-full h-12 flex flex-row justify-between items-center gap-4">
@@ -146,15 +141,15 @@ const BoxSearch: FC<Props> = ({ handleFilter }) => {
                 type="from"
                 refInput={refInputDateFrom}
                 handleDate={handleSetDate}
-                label={isDateFilter.from ?? ""}
-                to={isDateFilter.to}
+                label={from ?? ""}
+                to={to ?? ""}
               />
               <BoxInputDate
                 type="to"
                 refInput={refInputDateTo}
                 handleDate={handleSetDate}
-                label={isDateFilter.to ?? ""}
-                from={isDateFilter.from}
+                label={to ?? ""}
+                from={from ?? ""}
               />
             </div>
 

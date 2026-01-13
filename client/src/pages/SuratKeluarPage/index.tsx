@@ -5,44 +5,25 @@ import ModalContainer from "../../components/ModalContainer";
 import ModalDetailSurat from "../../components/ModalDetailSurat";
 import { useQuery } from "@tanstack/react-query";
 import HeaderPage from "../../components/HeaderPage";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import type { SuratKeluarResponseType } from "../../models/suratKeluar-model";
 import { SuratKeluarService } from "../../services/suratKeluar.service";
 import { useShowingRange } from "../../hooks/useShowingRange";
 import Pagination from "../../components/Pagination";
-import type { FilterData } from "../../types/types";
+import { UseFilter } from "../../hooks/useFilter";
 
 const SuratKeluarPage: FC = () => {
   // navigate
   const navigate = useNavigate();
 
-  // search params
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  // page
-  const page = Number(searchParams.get("page") ?? 1);
-
-  // handle change page
-  const handleChangePage = (page: number) => {
-    setSearchParams((prev) => {
-      prev.set("page", page.toString());
-      return prev;
-    });
-  };
+  const { from, handleFilter, page, to } = UseFilter();
 
   // state search
-  const [isFilter, setIsFilter] = useState<Omit<FilterData, "page">>({
-    from: "",
-    to: "",
-    search: "",
-  });
+  const [isSearch, setIsSearch] = useState<string>("");
 
-  // handle filter
-  const handleFilter = (data: Omit<FilterData, "page">) => {
-    setIsFilter((prev) => ({
-      ...prev,
-      ...data,
-    }));
+  // handle search
+  const handleSearch = (search: string) => {
+    setIsSearch(search);
   };
 
   // state modal
@@ -57,15 +38,14 @@ const SuratKeluarPage: FC = () => {
   // query
 
   const { data: dataSuratKeluar, isLoading } = useQuery({
-    queryKey: [
-      "suratKeluar",
-      page,
-      isFilter.search,
-      isFilter.from,
-      isFilter.to,
-    ],
+    queryKey: ["suratKeluar", page, isSearch, from, to],
     queryFn: () =>
-      SuratKeluarService.readAll({ ...isFilter, page: page.toString() }),
+      SuratKeluarService.readAll({
+        from,
+        to,
+        search: isSearch,
+        page: page.toString(),
+      }),
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
@@ -114,7 +94,7 @@ const SuratKeluarPage: FC = () => {
       {/* content */}
       <div className="w-full flex flex-col justify-start items-start mt-6">
         {/* search */}
-        <BoxSearch handleFilter={handleFilter} />
+        <BoxSearch handleFilter={handleFilter} handleSearch={handleSearch} />
 
         {/* header data */}
         <div className="w-full flex flex-row justify-start items-center py-3 px-5 bg-primary-black/10 mt-4 rounded-lg">
@@ -171,7 +151,7 @@ const SuratKeluarPage: FC = () => {
         end={end}
         totalData={dataSuratKeluar?.data?.meta.totalData ?? 0}
         totalPage={dataSuratKeluar?.data?.meta.totalPage ?? 0}
-        handlePage={handleChangePage}
+        handlePage={handleFilter}
         currentPage={dataSuratKeluar?.data?.meta.currentPage ?? 0}
       />
 

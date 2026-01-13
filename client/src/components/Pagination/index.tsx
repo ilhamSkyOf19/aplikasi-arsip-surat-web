@@ -6,7 +6,9 @@ type Props = {
   end: number;
   totalData: number;
   totalPage: number;
-  handlePage: (page: number) => void;
+  handlePage: (
+    newValues: Partial<{ page: number; from: string; to: string }>
+  ) => void;
   currentPage: number;
 };
 const Pagination: FC<Props> = ({
@@ -41,7 +43,9 @@ const Pagination: FC<Props> = ({
               type="button"
               className="p-1"
               onClick={() =>
-                handlePage(currentPage === 1 ? 1 : currentPage - 1)
+                handlePage({
+                  page: currentPage === 1 ? 1 : currentPage - 1,
+                })
               }
             >
               <ChevronLeft />
@@ -49,9 +53,14 @@ const Pagination: FC<Props> = ({
 
             {Array.from({ length: totalPage }, (_, i) => (
               <button
+                key={i}
                 type="button"
                 className="p-2"
-                onClick={() => handlePage(i + 1)}
+                onClick={() =>
+                  handlePage({
+                    page: i + 1,
+                  })
+                }
               >
                 <span className="text-sm font-semibold">{i + 1}</span>
               </button>
@@ -62,9 +71,9 @@ const Pagination: FC<Props> = ({
               type="button"
               className="p-1"
               onClick={() =>
-                handlePage(
-                  currentPage === totalPage ? totalPage : currentPage + 1
-                )
+                handlePage({
+                  page: currentPage === totalPage ? totalPage : currentPage + 1,
+                })
               }
             >
               <ChevronRight />

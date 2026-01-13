@@ -11,6 +11,14 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
+    // 🔴 TIMEOUT
+    if (error.code === "ECONNABORTED") {
+      // console.error("Request timeout");
+      // alert("Koneksi terlalu lama, silakan coba lagi");
+      return (window.location.href = "/login");
+    }
+
+    // autorized
     if (error.response?.status === 401) {
       // redirect ke halaman login
       window.location.href = "/login";
