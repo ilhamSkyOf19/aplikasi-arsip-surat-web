@@ -16,7 +16,9 @@ import { ChevronDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { InformationService } from "../../services/information.service";
 import { useClickOutside } from "../../hooks/useClickOutSide";
+import lamp from "../../assets/icons/light-bulb.webp";
 import clsx from "clsx";
+import logo from "../../assets//logo/Lambang_Polda_Lampung.webp";
 
 // month list
 const monthList: { label: string; value: number }[] = [
@@ -279,26 +281,48 @@ const HomePage: FC = () => {
       </div>
 
       {/* deskripsi */}
-      <div className="w-full flex flex-col justify-start items-start rounded-2xl h-70 bg-white shadow-[0_4px_10px_2px_rgba(0,0,0,0.05)] mt-12 py-4 px-6">
-        <h3 className="w-full flex flex-row justify-start items-start font-medium text-2xl">
-          Tentang Aplikasi
-        </h3>
+      <div className="w-full flex flex-row justify-start items-start rounded-2xl  bg-white shadow-[0_4px_10px_2px_rgba(0,0,0,0.05)] mt-12 pt-4 pb-12 px-6">
+        <div className="flex-3 flex flex-col justify-start items-start">
+          <div className="w-full flex flex-row justify-start items-center gap-2">
+            <h3 className="flex font-semibold text-2xl">Tentang Aplikasi</h3>
+            <img src={lamp} alt="lamp" className="w-10" />
+          </div>
 
-        {/* deskripsi */}
-        <div className="w-full flex flex-col justify-start items-start gap-2 mt-2">
-          <p className="text-base">
-            Aplikasi Arsip Surat Masuk dan Surat Keluar merupakan sebuah sistem
-            informasi berbasis web yang dirancang untuk membantu instansi,
-            organisasi, maupun perusahaan dalam mengelola, menyimpan, dan
-            memantau data surat secara terstruktur dan efisien. Aplikasi ini
-            menggantikan proses pencatatan manual yang rawan kesalahan,
-            kehilangan data, serta
-          </p>
-          <p className="text-base">
-            Dengan aplikasi ini, seluruh data surat masuk dan surat keluar dapat
-            terdokumentasi secara digital, aman, dan mudah diakses kapan saja
-            sesuai dengan kebutuhan pengguna.
-          </p>
+          {/* deskripsi */}
+          <div className="w-full flex flex-col justify-start items-start gap-2 mt-2">
+            <p className="first-letter:text-5xl first-letter:font-bold first-letter:float-left first-letter:mr-1 text-base">
+              <span className="text-primary-brown">A</span>
+              <span className="bg-primary-brown text-white px-1">
+                plikasi Arsip Surat Masuk dan Surat Keluar
+              </span>{" "}
+              merupakan sebuah sistem informasi berbasis web yang dirancang
+              untuk membantu{" "}
+              <span className="bg-primary-brown text-white px-1">
+                Instansi Polres Metro Lampung
+              </span>{" "}
+              dalam mengelola, menyimpan, dan memantau data surat secara
+              terstruktur dan efisien. Aplikasi ini menggantikan proses
+              pencatatan manual yang rawan kesalahan, kehilangan data, serta
+              memastikan keamanan data surat melalui fitur{" "}
+              <span className="bg-primary-brown text-white px-1">
+                enkripsi dan dekripsi dokumen
+              </span>
+              , sehingga hanya pengguna yang berwenang yang dapat mengakses isi
+              surat secara aman.
+            </p>
+            <p className="text-base">
+              Dengan aplikasi ini, seluruh data surat masuk dan surat keluar
+              dapat terdokumentasi secara{" "}
+              <span className="bg-primary-brown text-white px-1">digital</span>,{" "}
+              <span className="bg-primary-brown text-white px-1">aman</span>,
+              dan mudah diakses kapan saja sesuai dengan kebutuhan pengguna.
+            </p>
+          </div>
+        </div>
+
+        {/* logo */}
+        <div className="flex-1 h-full flex flex-col justify-center items-center overflow-hidden">
+          <img src={logo} alt="logo polisi" className="w-38" />
         </div>
       </div>
     </main>

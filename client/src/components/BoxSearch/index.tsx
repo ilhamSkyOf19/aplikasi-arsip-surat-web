@@ -1,7 +1,11 @@
 import clsx from "clsx";
 import { Calendar, ChevronDown, Search } from "lucide-react";
 import { useEffect, useRef, useState, type FC, type RefObject } from "react";
-import { formatDateNumber, getTodayLocal } from "../../utils/utils";
+import {
+  formatDateID,
+  formatDateNumber,
+  getTodayLocal,
+} from "../../utils/utils";
 import { useSearchParams } from "react-router-dom";
 import { useClickOutside } from "../../hooks/useClickOutSide";
 
@@ -113,6 +117,24 @@ const BoxSearch: FC<Props> = ({ handleFilter, handleSearch }) => {
           />
         </button>
 
+        <div className="flex flex-row justify-start items-center gap-2 ml-4 h-full px-4 bg-white shadow-[0_2px_10px_1px_rgba(0,0,0,0.05)] rounded-lg">
+          {(from && to && from === to) || (!from && !to) ? (
+            <p className="text-sm font-medium">
+              {formatDateID(new Date(from ?? getTodayLocal()))}
+            </p>
+          ) : (
+            <>
+              <p className="text-sm font-medium">
+                {formatDateID(new Date(from ?? getTodayLocal()))}
+              </p>{" "}
+              -{" "}
+              <p className="text-sm font-medium">
+                {formatDateID(new Date(to ?? getTodayLocal()))}
+              </p>
+            </>
+          )}
+        </div>
+
         {/* modal filter */}
         <div
           ref={refFilterAnyDate}
@@ -177,7 +199,11 @@ const BoxInputDate: FC<BoxInputDateProps> = ({
   from,
 }) => {
   return (
-    <div className="w-full flex flex-col justify-start items-start gap-1">
+    <button
+      type="button"
+      onClick={() => refInput.current?.showPicker()}
+      className="w-full flex flex-col justify-start items-start gap-1"
+    >
       <span className="flex-1 font-medium text-xs capitalize">
         {type === "from" ? "dari" : "sampai"}
       </span>
@@ -197,13 +223,9 @@ const BoxInputDate: FC<BoxInputDateProps> = ({
         />
 
         {/* icon */}
-        <button
-          type="button"
-          onClick={() => refInput.current?.showPicker()}
-          className="z-20"
-        >
+        <div className="z-20">
           <Calendar size={18} />
-        </button>
+        </div>
 
         {/* label */}
         <div className="flex-1 h-8 z-20 flex flex-row justify-start items-center">
@@ -212,7 +234,7 @@ const BoxInputDate: FC<BoxInputDateProps> = ({
           </span>
         </div>
       </div>
-    </div>
+    </button>
   );
 };
 

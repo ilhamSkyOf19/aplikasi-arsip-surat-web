@@ -84,6 +84,19 @@ export class SuratKeluarService {
     return response;
   }
 
+  // update status
+  static async updateStatusById(req: {
+    id: number;
+    status: "BARU" | "SELESAI";
+  }): Promise<ResponseType<SuratKeluarResponseType | null>> {
+    // call model
+    const response = await api
+      .patch(`/surat-keluar/update-status/${req.id}`, { status: req.status })
+      .then((res) => res.data);
+
+    return response;
+  }
+
   // download
   static async downloadFile(dokumens: string[]) {
     const response = await api.post(

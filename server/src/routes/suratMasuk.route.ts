@@ -8,11 +8,11 @@ const suratMasukRoute: Router = Router();
 // upload
 const upload = FileService.upload("surat-masuk", "dokumen");
 
-// download
-suratMasukRoute.post("/download", SuratMasukController.downloadMultiple);
-
 // auth
 suratMasukRoute.use(authMiddleware);
+
+// download
+suratMasukRoute.post("/download", SuratMasukController.downloadMultiple);
 
 // create
 suratMasukRoute.post(
@@ -32,6 +32,12 @@ suratMasukRoute.patch(
   "/update/:id",
   upload.array("dokumen"),
   SuratMasukController.updateById
+);
+
+// update status
+suratMasukRoute.patch(
+  "/update-status/:id",
+  SuratMasukController.updateStatusById
 );
 
 // delete

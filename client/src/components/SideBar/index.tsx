@@ -1,8 +1,16 @@
 import { useState, type FC } from "react";
 import logo from "../../assets/logo/Lambang_Polda_Lampung.webp";
-import { FileInput, FileOutput, LayoutDashboard, Menu } from "lucide-react";
+import {
+  FileInput,
+  FileOutput,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+} from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import clsx from "clsx";
+import { useMutation } from "@tanstack/react-query";
+import { UserService } from "../../services/user.service";
 
 // navigation
 const navigationList: { label: string; link: string }[] = [
@@ -45,6 +53,17 @@ const SideBar: FC<Props> = ({ handleSideBarSmall }) => {
 
   // get pathname
   const pathname = useLocation().pathname;
+
+  // use mutation
+  const { mutateAsync } = useMutation({
+    mutationFn: async () => UserService.logout(),
+    onSuccess: () => {
+      window.location.href = "/login";
+    },
+    onError: () => {
+      window.location.href = "/login";
+    },
+  });
 
   return (
     <div
@@ -95,6 +114,7 @@ const SideBar: FC<Props> = ({ handleSideBarSmall }) => {
             key={index}
             label={item.label}
             link={item.link}
+            line={index === navigationList.length - 1}
             active={
               item.link === "/"
                 ? pathname === "/"
@@ -102,6 +122,32 @@ const SideBar: FC<Props> = ({ handleSideBarSmall }) => {
             }
           />
         ))}
+
+        {/* button logout */}
+        <button
+          type="button"
+          onClick={() => mutateAsync()}
+          className={clsx(
+            "w-full flex flex-row items-center gap-4 py-6 px-7 transition-all duration-200 ease-in-out hover:bg-primary-brown",
+            isCloseSideBar ? "justify-start" : " justify-start"
+          )}
+        >
+          <LogOut size={24} className="text-primary-white" />
+
+          {/* label */}
+          <span
+            className={clsx(
+              "text-primary-white text-base uppercase",
+              isCloseSideBar
+                ? "hidden"
+                : isDisplayElement
+                ? "animate-fade-in"
+                : "hidden"
+            )}
+          >
+            Logout
+          </span>
+        </button>
       </div>
     </div>
   );
@@ -114,6 +160,7 @@ type ButtonNavigationProps = {
   active: boolean;
   closeSideBar: boolean;
   displayElement: boolean;
+  line: boolean;
 };
 
 const ButtonNavigation: FC<ButtonNavigationProps> = ({
@@ -122,6 +169,7 @@ const ButtonNavigation: FC<ButtonNavigationProps> = ({
   active,
   closeSideBar,
   displayElement,
+  line,
 }) => {
   return (
     <Link
@@ -129,7 +177,8 @@ const ButtonNavigation: FC<ButtonNavigationProps> = ({
       className={clsx(
         "w-full flex flex-row items-center gap-4 py-6 px-7 transition-all duration-200 ease-in-out",
         active ? "bg-primary-brown" : "hover:bg-primary-brown",
-        closeSideBar ? "justify-start" : " justify-start"
+        closeSideBar ? "justify-start" : " justify-start",
+        line && "border-b border-primary-white/20"
       )}
     >
       {/* icon */}

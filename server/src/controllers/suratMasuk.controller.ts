@@ -269,6 +269,42 @@ export class SuratMasukController {
     }
   }
 
+  // update status by id
+  static async updateStatusById(
+    req: Request<{ id: string }, {}, { status: "BARU" | "SELESAI" }>,
+    res: Response<ResponseType<SuratMasukResponseType | null>>,
+    next: NextFunction
+  ) {
+    try {
+      // get id
+      const id = Number(req.params.id);
+
+      // call service
+      const response = await SuratMasukService.updateStatusById({
+        id,
+        status: req.body.status,
+      });
+
+      // cek response
+      if (!response) {
+        return res.status(400).json({
+          status: "failed",
+          message: "gagal update status surat masuk",
+          data: null,
+        });
+      }
+
+      return res.status(200).json({
+        status: "success",
+        message: "berhasil update status surat masuk",
+        data: response,
+      });
+    } catch (error) {
+      console.log(error);
+      next(error);
+    }
+  }
+
   //   read all by id
   static async readById(
     req: Request<{ id: string }>,

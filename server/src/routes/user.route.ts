@@ -31,5 +31,8 @@ userRoute.post(
   UserController.create
 );
 
+// logout
+userRoute.post("/logout", UserController.logout);
+
 // export
 export default userRoute;

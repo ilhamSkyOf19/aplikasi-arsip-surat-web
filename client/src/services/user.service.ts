@@ -22,4 +22,13 @@ export class UserService {
     // return
     return response;
   }
+
+  // logout
+  static async logout(): Promise<ResponseType<null>> {
+    // call api
+    const response = api.post("/auth/logout").then((res) => res.data);
+
+    // return
+    return response;
+  }
 }

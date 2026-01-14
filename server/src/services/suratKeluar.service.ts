@@ -174,6 +174,27 @@ export class SuratKeluarService {
     return response;
   }
 
+  // update status
+  static async updateStatusById(req: {
+    id: number;
+    status: "BARU" | "SELESAI";
+  }): Promise<SuratKeluarResponseType | null> {
+    // call model
+    const response = await prisma.suratKeluar.update({
+      where: {
+        id: req.id,
+      },
+      data: {
+        status: req.status,
+      },
+    });
+
+    return toSuratKeluarResponseType({
+      ...response,
+      dokumen: response.dokumen as string[],
+    });
+  }
+
   // delete data
   static async deleteById(id: number): Promise<SuratKeluarResponseType | null> {
     // call model

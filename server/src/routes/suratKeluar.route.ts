@@ -8,11 +8,11 @@ const suratKeluarRoute: Router = Router();
 // upload
 const upload = FileService.upload("surat-keluar", "dokumen");
 
-// download
-suratKeluarRoute.post("/download", SuratKeluarController.downloadMultiple);
-
 // auth
 suratKeluarRoute.use(authMiddleware);
+
+// download
+suratKeluarRoute.post("/download", SuratKeluarController.downloadMultiple);
 
 // create
 suratKeluarRoute.post(
@@ -26,6 +26,12 @@ suratKeluarRoute.get("/read-all", SuratKeluarController.readAll);
 
 // read detail
 suratKeluarRoute.get("/read-detail/:id", SuratKeluarController.readById);
+
+// update status
+suratKeluarRoute.patch(
+  "/update-status/:id",
+  SuratKeluarController.updateStatusById
+);
 
 // delete
 suratKeluarRoute.patch(

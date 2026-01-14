@@ -54,8 +54,10 @@ function BoxInputFile<TFieldValues extends FieldValues = any>({
     <div className="w-full flex flex-col justify-start items-start">
       {/* label */}
       <label htmlFor="name" className="text-base relative">
-        {label}
-
+        {label}{" "}
+        <span className="text-sm">
+          (Maksimal 5 Dokumen & per dokumen maksimal 4MB)
+        </span>
         <span className="absolute -top-1 ml-1 text-primary-red">
           {required && "*"}
         </span>

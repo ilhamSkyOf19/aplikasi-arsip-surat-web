@@ -59,7 +59,7 @@ const ModalDetailSurat: FC<Props> = ({
       }
     },
     onSuccess: () => {
-      console.log("success");
+      console.log("success download");
     },
     onError: () => {
       console.log("error");

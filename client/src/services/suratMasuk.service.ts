@@ -84,6 +84,19 @@ export class SuratMasukService {
     return response;
   }
 
+  // update status
+  static async updateStatusById(req: {
+    id: number;
+    status: "BARU" | "SELESAI";
+  }): Promise<ResponseType<SuratMasukResponseType | null>> {
+    // call model
+    const response = await api
+      .patch(`/surat-masuk/update-status/${req.id}`, { status: req.status })
+      .then((res) => res.data);
+
+    return response;
+  }
+
   // download
   static async downloadFile(dokumens: string[]) {
     const response = await api.post(

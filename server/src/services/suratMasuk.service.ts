@@ -1,5 +1,4 @@
 import prisma from "../lib/prismaClient";
-import { toSuratKeluarResponseType } from "../models/suratkeluar-model";
 import {
   SuratMasukCreateRequestType,
   SuratMasukResponseType,
@@ -177,6 +176,27 @@ export class SuratMasukService {
     });
 
     return response;
+  }
+
+  // update status
+  static async updateStatusById(req: {
+    id: number;
+    status: "BARU" | "SELESAI";
+  }): Promise<SuratMasukResponseType | null> {
+    // call model
+    const response = await prisma.suratMasuk.update({
+      where: {
+        id: req.id,
+      },
+      data: {
+        status: req.status,
+      },
+    });
+
+    return toSuratMasukResponseType({
+      ...response,
+      dokumen: response.dokumen as string[],
+    });
   }
 
   // delete data
