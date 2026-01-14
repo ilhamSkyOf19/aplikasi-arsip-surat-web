@@ -7,6 +7,7 @@ import SuratMasukPage from "../pages/SuratMasukPage";
 import InputSuratMasukPage from "../pages/InputSuratMasukPage";
 import SuratKeluarPage from "../pages/SuratKeluarPage";
 import InputSuratKeluarPage from "../pages/InputSuratKeluarPage";
+import PandunganPage from "../pages/PanduanPage";
 
 const route = createBrowserRouter([
   {
@@ -43,6 +44,10 @@ const route = createBrowserRouter([
       {
         path: "/surat-keluar/update/:id",
         element: <InputSuratKeluarPage />,
+      },
+      {
+        path: "/panduan",
+        element: <PandunganPage />,
       },
     ],
   },

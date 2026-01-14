@@ -6,7 +6,7 @@ type Props = {
   subTitle: string;
   tanggal?: boolean;
 };
-const HeaderPage: FC<Props> = ({ title, subTitle }) => {
+const HeaderPage: FC<Props> = ({ title, subTitle, tanggal }) => {
   return (
     <div className="w-full flex flex-row justify-between items-center">
       {/* title */}
@@ -22,7 +22,7 @@ const HeaderPage: FC<Props> = ({ title, subTitle }) => {
       </div>
 
       {/* tanggal */}
-      <Tanggal />
+      {tanggal && <Tanggal />}
     </div>
   );
 };

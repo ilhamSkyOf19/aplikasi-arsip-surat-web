@@ -19,7 +19,7 @@ const DashboardLayout: FC = () => {
 
       <div
         className={clsx(
-          "w-full h-full flex flex-col justify-start items-start transition-all duration-300 ease-in-out pt-6 pr-6 relative overflow-y-scroll scrollbar-hidden",
+          "w-full h-full flex flex-col justify-start items-start transition-all duration-300 ease-in-out pt-6 pr-6 relative overflow-y-scroll scrollbar-hidden scroll-smooth",
           isSideBarSmal ? "pl-26" : "pl-76"
         )}
       >

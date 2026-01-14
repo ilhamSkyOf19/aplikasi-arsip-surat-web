@@ -3,6 +3,7 @@ import logo from "../../assets/logo/Lambang_Polda_Lampung.webp";
 import {
   FileInput,
   FileOutput,
+  Info,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -25,6 +26,10 @@ const navigationList: { label: string; link: string }[] = [
   {
     label: "surat keluar",
     link: "/surat-keluar",
+  },
+  {
+    label: "panduan",
+    link: "/panduan",
   },
 ];
 
@@ -114,7 +119,7 @@ const SideBar: FC<Props> = ({ handleSideBarSmall }) => {
             key={index}
             label={item.label}
             link={item.link}
-            line={index === navigationList.length - 1}
+            line={index === navigationList.length - 2}
             active={
               item.link === "/"
                 ? pathname === "/"
@@ -191,6 +196,7 @@ const ButtonNavigation: FC<ButtonNavigationProps> = ({
       {label === "surat keluar" && (
         <FileOutput size={24} className="text-primary-white" />
       )}
+      {label === "panduan" && <Info size={24} className="text-primary-white" />}
 
       {/* label */}
       <span

@@ -25,6 +25,10 @@
   background: transparent; /* Optional: buat transparan */
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: var(--text-poppins);
   color: var(--color-primary-black);

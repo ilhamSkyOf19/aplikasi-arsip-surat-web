@@ -72,6 +72,7 @@ const SuratMasukPage: FC = () => {
       <HeaderPage
         title="surat masuk"
         subTitle={`${dataSuratMasuk?.data?.data?.length} data ditemukan`}
+        tanggal={true}
       />
 
       {/* button tambah */}

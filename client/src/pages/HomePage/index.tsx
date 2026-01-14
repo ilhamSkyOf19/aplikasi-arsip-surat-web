@@ -6,7 +6,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import HeaderPage from "../../components/HeaderPage";
 import mailOut from "../../assets/icons/mail-out.png";
@@ -178,6 +178,7 @@ const HomePage: FC = () => {
       <HeaderPage
         title="Dashboard Aplikasi Arsip Surat"
         subTitle="Kepolisian Resor Metro Lampung"
+        tanggal={true}
       />
 
       {/* filter */}
@@ -281,7 +282,7 @@ const HomePage: FC = () => {
       </div>
 
       {/* deskripsi */}
-      <div className="w-full flex flex-row justify-start items-start rounded-2xl  bg-white shadow-[0_4px_10px_2px_rgba(0,0,0,0.05)] mt-12 pt-4 pb-12 px-6">
+      <div className="w-full flex flex-row justify-start items-start rounded-2xl  bg-white shadow-[0_4px_10px_2px_rgba(0,0,0,0.05)] mt-12 pt-4 pb-8 px-6">
         <div className="flex-3 flex flex-col justify-start items-start">
           <div className="w-full flex flex-row justify-start items-center gap-2">
             <h3 className="flex font-semibold text-2xl">Tentang Aplikasi</h3>
@@ -317,6 +318,25 @@ const HomePage: FC = () => {
               <span className="bg-primary-brown text-white px-1">aman</span>,
               dan mudah diakses kapan saja sesuai dengan kebutuhan pengguna.
             </p>
+          </div>
+
+          <div className="w-full flex flex-row justify-start items-center mt-5 gap-4">
+            {/* button surat masuk */}
+            <ButtonLink
+              color="bg-primary-blue"
+              label="surat masuk"
+              link="/surat-masuk"
+            />
+
+            {/* button surat keluar */}
+            <ButtonLink
+              color="bg-primary-green"
+              label="surat keluar"
+              link="/surat-keluar"
+            />
+
+            {/* button panduan */}
+            <ButtonLink color="bg-gray-400" label="panduan" link="/panduan" />
           </div>
         </div>
 
@@ -382,6 +402,26 @@ const ButtonFilter: FC<ButtonFilterProps> = ({
       {/* arrow down */}
       {icon}
     </button>
+  );
+};
+
+// button
+type ButtonLinkProps = {
+  link: string;
+  color: string;
+  label: string;
+};
+const ButtonLink: FC<ButtonLinkProps> = ({ color, label, link }) => {
+  return (
+    <Link
+      to={link}
+      className={clsx(
+        "py-2 px-4 text-white font-medium rounded-md text-sm capitalize hover:-translate-y-1 transition-all duration-300 ease-in-out shadow-[0_4px_10px_1px_rgba(0,0,0,0.1)] hover:shadow-[0_4px_10px_1px_rgba(0,0,0,0.2)]",
+        color
+      )}
+    >
+      {label}
+    </Link>
   );
 };
 

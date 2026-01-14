@@ -18,6 +18,7 @@ import type {
   SuratKeluarUpdateRequestType,
 } from "../../models/suratKeluar-model";
 import { SuratKeluarValidation } from "../../validations/suratKeluar-validation";
+import ButtonBack from "../../components/ButtonBack";
 
 const InputSuratKeluarPage: FC = () => {
   // get id from params
@@ -188,6 +189,13 @@ const InputSuratKeluarPage: FC = () => {
             required={true}
             clearError={() => clearErrors("dokumen")}
           />
+        </div>
+
+        {/* button back */}
+        <div className="col-span-1 mt-6">
+          <div className="w-[90%]">
+            <ButtonBack link="/surat-keluar" />
+          </div>
         </div>
 
         {/* button submit */}

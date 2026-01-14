@@ -14,6 +14,7 @@ import ButtonSubmit from "../../components/ButtonSubmit";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { SuratMasukService } from "../../services/suratMasuk.service";
 import { useNavigate, useParams } from "react-router-dom";
+import ButtonBack from "../../components/ButtonBack";
 
 const InputSuratMasukPage: FC = () => {
   // get id from params
@@ -186,9 +187,18 @@ const InputSuratMasukPage: FC = () => {
           />
         </div>
 
+        {/* button back */}
+        <div className="col-span-1 mt-6">
+          <div className="w-[90%]">
+            <ButtonBack link="/surat-masuk" />
+          </div>
+        </div>
+
         {/* button submit */}
         <div className="col-span-1 mt-6">
-          <ButtonSubmit label="SUBMIT" loading={isPending} />
+          <div className="w-[90%]">
+            <ButtonSubmit label="SUBMIT" loading={isPending} />
+          </div>
         </div>
       </form>
     </main>
